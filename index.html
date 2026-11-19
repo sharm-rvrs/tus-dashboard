@@ -4,321 +4,339 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>TUS Scoreboard</title>
 <style>
-  :root { --bg:#0f1412; --panel:#161d1a; --hover:#1b2420; --text:#e8eeeb; --muted:#8a9a93; --faint:#5f6f68; --line:#232d29;
-          --green:#34d399; --amber:#fbbf24; --red:#f87171; --grey:#6b7b74; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font: 15px/1.45 Inter, "Segoe UI", system-ui, sans-serif;
-         font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
-  .wrap { width: 93vw; max-width: 1700px; margin: 0 auto; padding: 28px 28px; }
+  :root {
+    --page:#111214; --side:#16171A; --card:#1B1D21; --border:#2A2D33; --line:#24272C; --track:#2A2D33;
+    --text:#ECEDEF; --label:#C9CCD3; --muted:#A3A8B3; --accent:#2BB673;
+    --on-bg:#1E3A2C; --on-tx:#7EE2A8; --on-bd:#2E5A42;
+    --red-bg:#3A1C1C;   --red-tx:#FF8A80;   --red:#E5534B;
+    --amber-bg:#3A2C12; --amber-tx:#FFC266; --amber:#E0A030;
+    --green-bg:#163222; --green-tx:#6FD49A; --green:#2BB673;
+    --off-bg:#26292E;   --off-tx:#A3A8B3;   --off:#6B7079;
+    color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--page); color:var(--text); font:15px/1.45 Arial, Helvetica, sans-serif;
+         font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+  button { font:inherit; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-  header { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom: 20px; }
-  .brand { align-self:center; margin-right:20px; padding-right:20px; border-right:1px solid var(--line);
-           font-size:14px; font-weight:600; white-space:nowrap; }
-  h1 { margin:0; font-size:24px; font-weight:600; letter-spacing:-.01em; }
-  .meta { color:var(--muted); font-size:14px; display:flex; align-items:center; gap:10px; }
-  .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
-  .dot.stale { background:var(--red); box-shadow:0 0 0 3px color-mix(in srgb, var(--red) 20%, transparent); }
+  /* Status colours: set on the element that shows them (pill, number, bar) */
+  .RED   { --s-bg:var(--red-bg);   --s-tx:var(--red-tx);   --s-fill:var(--red); }
+  .AMBER { --s-bg:var(--amber-bg); --s-tx:var(--amber-tx); --s-fill:var(--amber); }
+  .GREEN { --s-bg:var(--green-bg); --s-tx:var(--green-tx); --s-fill:var(--green); }
+  .OFF, .N { --s-bg:var(--off-bg); --s-tx:var(--off-tx); --s-fill:var(--off); }
 
-  .summary { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-  .count { display:flex; align-items:center; gap:10px; padding:6px 12px; border:1px solid var(--line); border-radius:10px;
-           background:var(--panel); color:var(--muted); font-size:14px; }
-  .count b { color:var(--text); font-weight:600; }
+  /* App shell: side menu on a laptop, top bar on a phone (same element) */
+  .app { display:flex; min-height:100vh; }
+  .side { position:sticky; top:0; flex:none; width:220px; height:100vh; display:flex; flex-direction:column; gap:22px;
+          padding:22px 16px; background:var(--side); border-right:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .logo { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:9px; background:var(--accent);
+          color:#0E1A13; font-size:13px; font-weight:700; letter-spacing:.02em; }
+  .brand-t { min-width:0; line-height:1.2; }
+  .brand-t b { display:block; font-size:15px; }
+  .brand-t small { display:block; color:var(--muted); font-size:12px; }
+  .nav { display:flex; flex-direction:column; gap:4px; }
+  .tab { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 12px; border:1px solid transparent; border-radius:10px;
+         background:none; color:var(--label); font-size:15px; font-weight:700; text-align:left; white-space:nowrap; cursor:pointer; }
+  .tab:hover { background:#1D1F23; }
+  .tab.on { background:var(--on-bg); color:var(--on-tx); }
+  .tab svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .metas { flex:none; min-width:0; max-width:100%; }
+  .meta { display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--border); border-radius:999px;
+          color:var(--muted); font-size:13px; min-width:0; }
+  .meta[hidden] { display:none; }
+  .meta span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dot { width:8px; height:8px; flex:none; border-radius:50%; background:var(--accent); }
+  .dot.stale { background:var(--red); }
 
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; min-width:980px; }
-  th { text-align:left; padding:10px 16px; font-size:12px; font-weight:600; color:var(--faint); letter-spacing:.08em;
-       text-transform:uppercase; border-bottom:1px solid var(--line); white-space:nowrap; }
-  td { padding:10px 16px; border-bottom:1px solid var(--line); vertical-align:middle; }
-  tbody tr:hover td.m { background:var(--hover); }
-  tbody tr.first td { border-top:1px solid var(--line); }
-  tbody tr:last-child td { border-bottom:0; }
-  td.person { vertical-align:top; padding-top:12px; border-right:1px solid var(--line); }
-  .who { display:flex; align-items:center; gap:10px; font-weight:600; white-space:nowrap; }
-  .avatar { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:600; color:#0f1412; flex:none; }
-  .muted { color:var(--muted); }
+  .main { flex:1; min-width:0; padding:28px 36px 48px; }
+  .page-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px 20px; flex-wrap:wrap; margin-bottom:22px; }
+  .page-t { min-width:0; }
+  .page-head h1 { margin:0; font-size:26px; font-weight:700; line-height:1.2; }
+  .page-head p { margin:6px 0 0; color:var(--muted); }
 
-  .week { min-width:150px; }
-  .week .n { font-weight:600; }
-  .week .of { color:var(--muted); }
-  .bar { margin-top:6px; height:4px; background:var(--line); border-radius:999px; overflow:hidden; }
-  .bar span { display:block; height:100%; border-radius:999px; }
+  @media (max-width:760px) {
+    .app { display:block; position:relative; }
+    .side { position:static; width:auto; height:auto; display:grid; grid-template-columns:minmax(0, 1fr);
+            grid-template-areas:"brand" "nav"; align-items:center; gap:12px 12px; padding:12px 16px;
+            border-right:0; border-bottom:1px solid var(--line); }
+    .brand { grid-area:brand; }
+    .logo { width:32px; height:32px; font-size:12px; }
+    .brand-t small { display:none; }
+    /* On a phone the "Updated" time sits in the top bar, right of "Scoreboard" */
+    .page-head .metas { position:absolute; top:19px; right:16px; max-width:calc(100% - 170px); }
+    .meta { padding:0; border:0; font-size:12px; }
+    .nav { grid-area:nav; flex-direction:row; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px 2px; }
+    .nav::-webkit-scrollbar { display:none; }
+    .tab { flex:none; min-height:40px; padding:0 16px; border-color:var(--border); border-radius:999px; font-size:14px; }
+    .tab.on { border-color:var(--on-bd); }
+    .tab svg { display:none; }
+    .main { padding:20px 16px 40px; }
+    .page-head h1 { font-size:22px; }
+  }
 
-  .chip { display:inline-flex; align-items:center; gap:7px; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
-  .chip i { width:7px; height:7px; border-radius:50%; background:currentColor; }
-  .GREEN { --c:var(--green); } .AMBER { --c:var(--amber); } .RED { --c:var(--red); } .OFF { --c:var(--grey); }
-  .chip { color:var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
-  .bar span { background:var(--c); }
-
-  .section { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin:28px 0 12px; }
-  h2 { margin:4px 0 0; font-size:18px; font-weight:600; letter-spacing:-.01em; }
-  table.company { min-width:760px; }
-  .pct { font-size:22px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
-  tbody tr.has-note td { border-bottom:0; padding-bottom:4px; }
-  td.note { padding-top:0; color:var(--faint); font-size:13px; }
-
-  .err { color:var(--red); margin-top:14px; font-size:15px; }
-  .empty { padding:28px; text-align:center; color:var(--muted); }
-
-  .tabs { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--line); }
-  .tab { background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:8px 14px;
-         color:var(--muted); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-  .tab:hover { color:var(--text); }
-  .tab.on { color:var(--text); border-bottom-color:var(--green); }
   .screen[hidden] { display:none; }
-  .section.first { margin-top:0; }
-  .placeholder { padding:22px 20px; color:var(--grey); }
-  .count.alert b { color:var(--red); }
-  .pager { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:12px; color:var(--muted); font-size:14px; }
+  h2 { margin:28px 0 14px; font-size:18px; font-weight:700; }
+  .err { color:var(--red-tx); margin-top:14px; }
+  .empty { padding:22px 16px; text-align:center; color:var(--muted); }
+  .ok-empty { color:var(--green-tx); }
+
+  /* Grids: auto-fit so everything stacks on a phone */
+  .grid { display:grid; gap:14px; }
+  .g-kpi     { grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+  .g-caller  { grid-template-columns:repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+  .g-team    { grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .g-company { grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+  /* Inbox and Property: never more than 2 columns (each column at least 420px, else 1 column) */
+  .g-inbox   { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); }
+  .g-prop    { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); margin-top:14px; }
+  .span-all { grid-column:1 / -1; }
+  .stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
+
+  /* Cards */
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+  .card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .card-head h3 { margin:0; font-size:16px; font-weight:700; min-width:0; overflow-wrap:anywhere; }
+  .card-sub { margin:-4px 0 6px; color:var(--muted); font-size:13px; }
+
+  /* Summary cards */
+  .kpi-l { color:var(--muted); font-size:14px; }
+  .kpi-n { margin-top:6px; font-size:30px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
+  .kpi-n small { font-size:15px; font-weight:400; color:var(--muted); }
+
+  /* Pills show the status word */
+  .pill { display:inline-flex; align-items:center; flex:none; padding:3px 10px; border-radius:999px; font-size:12px;
+          font-weight:700; line-height:1.4; white-space:nowrap; background:var(--s-bg, var(--off-bg)); color:var(--s-tx, var(--off-tx)); }
+  .tag { display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:700;
+         vertical-align:1px; background:var(--amber-bg); color:var(--amber-tx); }
+
+  /* Progress bars */
+  .bar { position:relative; height:8px; background:var(--track); border-radius:999px; overflow:hidden; }
+  .bar span { display:block; height:100%; border-radius:999px; background:var(--s-fill, var(--accent)); }
+  .bar .mark { position:absolute; top:0; bottom:0; width:2px; background:var(--text); opacity:.45; }
+
+  /* People */
+  .caller-name { font-size:17px; }
+  .big { margin:2px 0 12px; font-size:34px; font-weight:700; line-height:1.1; }
+  .big small { font-size:16px; font-weight:400; color:var(--muted); }
+  .sub { margin-top:10px; color:var(--label); font-size:14px; }
+  .sub b { color:var(--text); }
+
+  /* Measure rows: label left, number and pill right */
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:44px; padding:8px 0;
+         border-top:1px solid var(--line); }
+  .row-l { flex:1; min-width:0; color:var(--label); overflow-wrap:anywhere; }
+  .row-r { display:flex; align-items:center; gap:10px; flex:none; }
+  .num { font-weight:700; text-align:right; }
+  .row-trim .row-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; overflow-wrap:normal; }
+  .age-red { color:var(--red-tx); font-weight:700; white-space:nowrap; }
+
+  /* Maintenance by stage: green bar sized against the biggest stage */
+  .stage { display:grid; grid-template-columns:minmax(0, 1fr) minmax(60px, 34%) 36px; align-items:center; gap:12px;
+           min-height:44px; padding:8px 0; border-top:1px solid var(--line); }
+  .stage .bar { height:6px; }
+
+  /* Company */
+  .pct { margin:2px 0 12px; font-size:40px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
+  .line2 { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:10px; color:var(--muted); font-size:14px; }
+  .line2 b { color:var(--text); }
+  .note { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+
+  /* Inbox */
+  .inbox-card { display:flex; flex-direction:column; }
+  .item { display:flex; align-items:center; gap:12px; height:62px; border-top:1px solid var(--line); }
+  .item.filler { border-top-color:transparent; }
+  .item-t { flex:1; min-width:0; }
+  .item-t div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item-1 { font-weight:700; }
+  .item-2 { color:var(--muted); font-size:13px; margin-top:2px; }
+  .age { flex:none; color:var(--red-tx); font-size:14px; font-weight:700; white-space:nowrap; }
+  .item.empty-item { color:var(--green-tx); }
+  .pager { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:auto; padding-top:12px;
+           border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
   .pager[hidden] { display:none; }
-  .pager button { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 12px;
-                  color:var(--text); font:inherit; font-weight:500; cursor:pointer; }
-  .pager button:hover { background:var(--hover); }
-  .tag { display:inline-block; margin-right:8px; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600;
-         vertical-align:middle; color:var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
-  .daypick { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px;
-             color:var(--text); font:inherit; font-size:14px; font-weight:500; cursor:pointer; }
-  .daypick:hover { background:var(--hover); }
-  .daypick { display:inline-flex; align-items:center; gap:8px; }
-  .daypick svg { color:var(--muted); }
+  .pager span { margin-right:4px; }
+  .pager button { width:36px; height:36px; display:grid; place-items:center; padding:0; border:1px solid var(--border);
+                  border-radius:50%; background:var(--card); color:var(--text); font-size:20px; line-height:1; cursor:pointer; }
+  .pager button:hover { background:#24272C; }
+
+  /* History */
+  .toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .toolbar[hidden] { display:none; }
+  .toolbar .lbl { font-weight:700; color:var(--label); }
   .daypick-wrap { position:relative; }
-  .daypick-wrap[hidden], .daymenu[hidden] { display:none; }
-  .daymenu { position:absolute; right:0; top:calc(100% + 6px); z-index:10; min-width:100%; max-height:280px; overflow-y:auto;
-             background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px;
-             box-shadow:0 10px 30px rgba(0,0,0,.45); }
-  .dayopt { display:block; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:7px 12px;
-            color:var(--text); font:inherit; font-size:14px; white-space:nowrap; cursor:pointer; }
-  .dayopt:hover { background:var(--hover); }
-  .dayopt.on { color:var(--green); font-weight:600; }
-  /* Inbox tables: every row the same height, long text cut with "…" so rows never wrap */
-  table.paged { table-layout:fixed; }
-  table.paged td { height:43px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  table.paged td.empty { height:43px; padding:0 16px; }
-  table.paged tr.filler td { border-bottom:0; }
-  table.paged tr.filler:hover td { background:none; }
-  /* Inbox: 2 x 2 grid of cards that fits a 1080p TV without page scroll */
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0;
-          display:flex; flex-direction:column; }
-  .card h2 { margin:0 0 10px; }
-  .card .summary { margin-bottom:10px; }
-  .card .panel { background:none; border-radius:8px; overflow:hidden; }
-  .card table, .card table.company { min-width:0; }
-  .card .pager { margin-top:auto; padding-top:10px; }
-  .card table.paged td.empty { color:var(--green); text-align:left; }
-  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  .daypick { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 14px; background:var(--card);
+             border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:15px; font-weight:700; cursor:pointer; }
+  .daypick:hover { background:#202227; }
+  .daypick svg { color:var(--muted); }
+  .daymenu { position:absolute; left:0; top:calc(100% + 6px); z-index:10; min-width:100%; max-height:300px; overflow-y:auto;
+             padding:4px; background:var(--card); border:1px solid var(--border); border-radius:10px;
+             box-shadow:0 12px 32px rgba(0,0,0,.5); }
+  .daymenu[hidden] { display:none; }
+  .dayopt { display:block; width:100%; min-height:40px; padding:0 12px; text-align:left; background:none; border:0; border-radius:8px;
+            color:var(--label); font-size:15px; white-space:nowrap; cursor:pointer; }
+  .dayopt:hover { background:#24272C; }
+  .dayopt.on { background:var(--on-bg); color:var(--on-tx); font-weight:700; }
+  .table-card { padding:0; overflow-x:auto; }
+  .table-card td { white-space:nowrap; }
+  table { width:100%; min-width:560px; border-collapse:collapse; }
+  th { padding:11px 18px; text-align:left; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;
+       letter-spacing:.05em; white-space:nowrap; border-bottom:1px solid var(--line); }
+  td { padding:11px 18px; border-bottom:1px solid var(--line); vertical-align:middle; color:var(--label); }
+  tbody tr:last-child td { border-bottom:0; }
+  tbody tr.first td { border-top:1px solid var(--line); }
+  td.person { vertical-align:top; border-right:1px solid var(--line); }
+  td.muted { color:var(--muted); }
+  td.num { color:var(--text); }
+  .who { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--text); white-space:nowrap; }
+  .avatar { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; flex:none;
+            font-size:12px; font-weight:700; color:#111214; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav class="tabs" id="tabs">
-    <span class="brand">Daily Execution Scoreboard</span>
-    <button class="tab" data-tab="people">People</button>
-    <button class="tab" data-tab="company">Company</button>
-    <button class="tab" data-tab="inbox">Inbox</button>
-    <button class="tab" data-tab="property">Property</button>
-    <button class="tab" data-tab="history">History</button>
-  </nav>
-
-  <section class="screen" id="screen-people">
-  <header>
-    <div>
-      <h1>People</h1>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">TUS</span>
+      <span class="brand-t"><b>Scoreboard</b><small>The Urban Space</small></span>
     </div>
-    <div class="meta"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+    <nav class="nav" id="tabs" aria-label="Sections">
+      <button class="tab" data-tab="people">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.1.7 3.5 2.7 3.5 5.6"/></svg>People</button>
+      <button class="tab" data-tab="company">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg>Company</button>
+      <button class="tab" data-tab="inbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>Inbox</button>
+      <button class="tab" data-tab="property">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>Property</button>
+      <button class="tab" data-tab="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+  <div class="inner">
+  <header class="page-head">
+    <div class="page-t">
+      <h1 id="pageTitle">People</h1>
+      <p id="pageDesc">Calls today against target, plus the lettings and property team</p>
+    </div>
+    <div class="metas">
+      <div class="meta" data-for="people"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+      <div class="meta" data-for="company" hidden><span class="dot" id="dot2"></span><span id="updated2">Loading…</span></div>
+      <div class="meta" data-for="inbox" hidden><span class="dot" id="dot3"></span><span id="updated3">Loading…</span></div>
+      <div class="meta" data-for="property" hidden><span class="dot" id="dot5"></span><span id="updated5">Loading…</span></div>
+    </div>
   </header>
 
-  <div class="summary" id="summary"></div>
-
-  <div class="panel">
-    <table>
-      <thead><tr>
-        <th>Person</th><th>Lead measure</th><th>Target</th><th>Today</th><th>This week</th><th>Status</th><th>Streak</th><th>Owner</th>
-      </tr></thead>
-      <tbody id="rows"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
-    </table>
-  </div>
-  <div class="err" id="err"></div>
+  <section class="screen" id="screen-people">
+    <div class="grid g-kpi" id="kpisPeople"></div>
+    <h2>Calls today</h2>
+    <div class="grid g-caller" id="callers"><div class="card empty">Loading…</div></div>
+    <h2>Lettings | Property Team</h2>
+    <div class="grid g-team" id="team"></div>
+    <h2>Finance</h2>
+    <div class="grid g-team">
+      <div class="card empty">Coming soon</div>
+    </div>
+    <div class="err" id="err"></div>
   </section>
 
   <section class="screen" id="screen-company" hidden>
-  <header>
-    <div>
-      <h1>Company</h1>
-    </div>
-    <div class="meta"><span class="dot" id="dot2"></span><span id="updated2">Loading…</span></div>
-  </header>
-
-  <div class="panel">
-    <table class="company">
-      <thead><tr>
-        <th>Measure</th><th>This week</th><th>%</th><th>Target</th><th>Status</th>
-      </tr></thead>
-      <tbody id="rows2"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
-    </table>
-  </div>
-  <div class="err" id="err2"></div>
+    <div class="grid g-company" id="rows2"><div class="card empty">Loading…</div></div>
+    <div class="err" id="err2"></div>
   </section>
 
   <section class="screen" id="screen-inbox" hidden>
-  <header>
-    <div>
-      <h1>Inbox</h1>
-    </div>
-    <div class="meta"><span class="dot" id="dot3"></span><span id="updated3">Loading…</span></div>
-  </header>
-
-  <div class="grid">
-    <div class="card">
-      <h2>Lettings emails waiting</h2>
-      <div class="summary" id="summaryE"></div>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th style="width:110px">Waiting</th><th style="width:32%">From</th><th>Subject</th>
-          </tr></thead>
-          <tbody id="rowsE"></tbody>
-        </table>
+    <div class="grid g-inbox">
+      <div class="card inbox-card">
+        <div class="card-head"><h3>Lettings emails</h3><span id="summaryE"></span></div>
+        <div id="rowsE"></div>
+        <div class="pager" id="pagerE" hidden>
+          <span id="pageE"></span>
+          <button id="prevE" aria-label="Previous page">&#8249;</button>
+          <button id="nextE" aria-label="Next page">&#8250;</button>
+        </div>
       </div>
-      <div class="pager" id="pagerE" hidden>
-        <button id="prevE">Previous</button>
-        <span id="pageE"></span>
-        <button id="nextE">Next</button>
+      <div class="card inbox-card">
+        <div class="card-head"><h3>Management emails</h3><span id="summaryG"></span></div>
+        <div id="rowsG"></div>
+        <div class="pager" id="pagerG" hidden>
+          <span id="pageG"></span>
+          <button id="prevG" aria-label="Previous page">&#8249;</button>
+          <button id="nextG" aria-label="Next page">&#8250;</button>
+        </div>
       </div>
-    </div>
-    <div class="card">
-      <h2>Management emails waiting</h2>
-      <div class="summary" id="summaryG"></div>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th style="width:110px">Waiting</th><th style="width:32%">From</th><th>Subject</th>
-          </tr></thead>
-          <tbody id="rowsG"></tbody>
-        </table>
+      <div class="card inbox-card">
+        <div class="card-head"><h3>Coho messages</h3><span id="summary3"></span></div>
+        <div id="rows3"></div>
+        <div class="pager" id="pager3" hidden>
+          <span id="page3"></span>
+          <button id="prev3" aria-label="Previous page">&#8249;</button>
+          <button id="next3" aria-label="Next page">&#8250;</button>
+        </div>
       </div>
-      <div class="pager" id="pagerG" hidden>
-        <button id="prevG">Previous</button>
-        <span id="pageG"></span>
-        <button id="nextG">Next</button>
+      <div class="card inbox-card">
+        <div class="card-head"><h3>Coho maintenance</h3><span id="summaryK"></span></div>
+        <div id="rowsK"></div>
+        <div class="pager" id="pagerK" hidden>
+          <span id="pageK"></span>
+          <button id="prevK" aria-label="Previous page">&#8249;</button>
+          <button id="nextK" aria-label="Next page">&#8250;</button>
+        </div>
       </div>
     </div>
-    <div class="card">
-      <h2>Coho messages waiting</h2>
-      <div class="summary" id="summary3"></div>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th style="width:110px">Waiting</th><th>Subject</th><th style="width:24%">From</th><th style="width:24%">Property</th>
-          </tr></thead>
-          <tbody id="rows3"></tbody>
-        </table>
-      </div>
-      <div class="pager" id="pager3" hidden>
-        <button id="prev3">Previous</button>
-        <span id="page3"></span>
-        <button id="next3">Next</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Coho maintenance waiting</h2>
-      <div class="summary" id="summaryK"></div>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th style="width:110px">Waiting</th><th>Subject</th><th style="width:24%">From</th><th style="width:24%">Property</th>
-          </tr></thead>
-          <tbody id="rowsK"></tbody>
-        </table>
-      </div>
-      <div class="pager" id="pagerK" hidden>
-        <button id="prevK">Previous</button>
-        <span id="pageK"></span>
-        <button id="nextK">Next</button>
-      </div>
-    </div>
-  </div>
-  <div class="err" id="err3"></div>
+    <div class="err" id="err3"></div>
   </section>
 
   <section class="screen" id="screen-property" hidden>
-  <header>
-    <div>
-      <h1>Property</h1>
-    </div>
-    <div class="meta"><span class="dot" id="dot5"></span><span id="updated5">Loading…</span></div>
-  </header>
-
-  <div class="grid">
-    <div class="card">
-      <h2>Maintenance</h2>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th>Measure</th><th style="width:110px">Number</th><th style="width:110px">Target</th><th style="width:130px">Status</th>
-          </tr></thead>
-          <tbody id="rowsM"></tbody>
-        </table>
+    <div class="grid g-kpi" id="kpisP"></div>
+    <div class="grid g-prop">
+      <div class="card">
+        <div class="card-head"><h3>Maintenance</h3></div>
+        <div id="rowsM"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Maintenance by stage</h3></div>
+        <div id="rowsMS"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Complaints</h3><span id="summaryCP"></span></div>
+        <div class="card-sub">Oldest open</div>
+        <div id="rowsCP"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Compliance</h3></div>
+        <div id="rowsC"></div>
+      </div>
+      <div class="card span-all">
+        <div class="card-head"><h3>Deposits</h3></div>
+        <div id="rowsD"></div>
       </div>
     </div>
-    <div class="card">
-      <h2>Maintenance by stage</h2>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th>Stage</th><th style="width:130px">Open jobs</th>
-          </tr></thead>
-          <tbody id="rowsMS"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Compliance</h2>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th>Measure</th><th style="width:110px">Number</th><th style="width:110px">Target</th><th style="width:130px">Status</th>
-          </tr></thead>
-          <tbody id="rowsC"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Deposits</h2>
-      <div class="panel">
-        <table class="company paged">
-          <thead><tr>
-            <th>Stage</th><th style="width:110px">Number</th><th style="width:110px">Target</th><th style="width:130px">Status</th>
-          </tr></thead>
-          <tbody id="rowsD"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="err" id="err5"></div>
+    <div class="err" id="err5"></div>
   </section>
 
   <section class="screen" id="screen-history" hidden>
-  <header>
-    <div>
-      <h1>History</h1>
-    </div>
-    <div class="meta">
-      <div class="daypick-wrap" id="dayPick" hidden>
-        <button type="button" class="daypick" id="dayBtn" aria-haspopup="listbox" aria-expanded="false">
+    <div class="toolbar" id="dayPick" hidden>
+      <span class="lbl" id="dayLbl">Day</span>
+      <div class="daypick-wrap">
+        <button type="button" class="daypick" id="dayBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dayLbl dayLabel">
           <span id="dayLabel"></span>
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="daymenu" id="dayMenu" role="listbox" hidden></div>
       </div>
     </div>
-  </header>
-
-  <div id="historyBody"><div class="panel"><div class="empty">Loading…</div></div></div>
-  <div class="err" id="err4"></div>
+    <div id="historyBody"><div class="card empty">Loading…</div></div>
+    <div class="err" id="err4"></div>
   </section>
+  </div>
+  </main>
 </div>
 <script>
   const API = 'https://script.google.com/macros/s/AKfycbzbvyRnaBAtG530JH58gr-kEU711bpxL5RT7b8cNpiXIXKrPAdVUGui8wYgWIhJ-s9T/exec';
@@ -344,76 +362,93 @@
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
     return h;
   }
+  function hasStatus(s) { return s && s !== 'NONE'; }
   function chip(status) {
-    var c = el('span', 'chip ' + status);
-    c.append(el('i'), LABEL[status] || status);
-    return c;
+    return el('span', 'pill ' + status, LABEL[status] || status);
   }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-GB'); }
+  // Summary card: small label, big number (in the status colour when given)
+  function kpi(label, value, small, status) {
+    var box = el('div', 'card');
+    var n = el('div', 'kpi-n' + (hasStatus(status) ? ' ' + status : ''), value);
+    if (small) n.appendChild(el('small', null, small));
+    box.append(el('div', 'kpi-l', label), n);
+    return box;
+  }
+  function bar(pct, status, markAt) {
+    var b = el('div', 'bar' + (hasStatus(status) ? ' ' + status : ''));
+    var f = el('span');
+    f.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    b.appendChild(f);
+    if (markAt != null && markAt > 0 && markAt < 100) {
+      var mk = el('span', 'mark'); mk.style.left = markAt + '%'; b.appendChild(mk);
+    }
+    return b;
+  }
+  // Measure row: label left, number and status pill right
+  function measureRow(label, num, status) {
+    var r = el('div', 'row');
+    var right = el('div', 'row-r');
+    right.appendChild(el('span', 'num', num));
+    if (hasStatus(status)) right.appendChild(chip(status));
+    r.append(el('div', 'row-l', label), right);
+    return r;
+  }
+  function cardHead(title, right, titleCls) {
+    var h = el('div', 'card-head');
+    h.appendChild(el('h3', titleCls || null, title));
+    if (right) h.appendChild(right);
+    return h;
+  }
+
   function render(data) {
     document.getElementById('err').textContent = '';
     document.getElementById('dot').className = 'dot';
     document.getElementById('updated').textContent = 'Updated ' + data.updated;
 
-    var tally = { GREEN: 0, AMBER: 0, RED: 0 };
-    data.rows.forEach(function (r) { if (r.status in tally) tally[r.status]++; });
-    var summary = document.getElementById('summary');
-    summary.textContent = '';
-    ['GREEN', 'AMBER', 'RED'].forEach(function (s) {
-      var c = el('div', 'count');
-      c.append(chip(s), el('b', null, tally[s]), ' measures');
-      summary.appendChild(c);
+    var rows = data.rows || [];
+    var callers = rows.filter(function (r) { return r.kind !== 'count' && typeof r.calls === 'number' && r.goal > 0; });
+    var team = rows.filter(function (r) { return callers.indexOf(r) < 0; });
+
+    var sumCalls = 0, sumGoal = 0, sumWeek = 0, onTarget = 0;
+    callers.forEach(function (r) {
+      sumCalls += r.calls; sumGoal += r.goal; sumWeek += Number(r.weekTotal) || 0;
+      if (r.status === 'GREEN') onTarget++;
+    });
+    var kp = document.getElementById('kpisPeople');
+    kp.textContent = '';
+    kp.append(
+      kpi('Team calls today', fmt(sumCalls), ' / ' + fmt(sumGoal)),
+      kpi('Callers on target', String(onTarget), ' of ' + callers.length),
+      kpi('Calls this week', fmt(sumWeek))
+    );
+
+    var cg = document.getElementById('callers');
+    cg.textContent = '';
+    if (!callers.length) cg.appendChild(el('div', 'card empty', 'No callers set up yet.'));
+    callers.forEach(function (r) {
+      var c = el('div', 'card');
+      c.appendChild(cardHead(r.person, hasStatus(r.status) ? chip(r.status) : null, 'caller-name'));
+      var big = el('div', 'big', fmt(r.calls));
+      big.appendChild(el('small', null, ' / ' + fmt(r.goal)));
+      var sub = el('div', 'sub', 'This week ');
+      sub.appendChild(el('b', null, typeof r.weekTotal === 'number' ? fmt(r.weekTotal) : '—'));
+      c.append(big, bar(r.calls / r.goal * 100, r.status), sub);
+      cg.appendChild(c);
     });
 
     var groups = {}, order = [];
-    data.rows.forEach(function (r) {
+    team.forEach(function (r) {
       if (!groups[r.person]) { groups[r.person] = []; order.push(r.person); }
       groups[r.person].push(r);
     });
-
-    var body = document.getElementById('rows');
-    body.textContent = '';
-    if (!order.length) {
-      var tr = el('tr'), td = el('td', 'empty', 'No people set up yet.');
-      td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
-    }
+    var tg = document.getElementById('team');
+    tg.textContent = '';
     order.forEach(function (name) {
-      groups[name].forEach(function (r, i) {
-        var tr = el('tr', i === 0 ? 'first' : '');
-        if (i === 0) {
-          var p = el('td', 'person');
-          p.rowSpan = groups[name].length;
-          var who = el('div', 'who');
-          var av = el('span', 'avatar', name.trim().charAt(0).toUpperCase());
-          av.style.background = 'hsl(' + hue(name) + ' 55% 70%)';
-          who.append(av, name);
-          p.appendChild(who);
-          tr.appendChild(p);
-        }
-        tr.appendChild(el('td', 'm', r.measure));
-        tr.appendChild(el('td', 'm muted', r.target));
-
-        var w = el('td', 'm week ' + r.status);
-        var isCount = r.kind === 'count';
-        if (!isCount && typeof r.calls === 'number' && r.goal > 0) {
-          var line = el('div');
-          line.append(el('span', 'n', r.calls), el('span', 'of', ' / ' + r.goal));
-          var bar = el('div', 'bar'), fill = el('span');
-          fill.style.width = Math.min(100, (r.calls / r.goal) * 100) + '%';
-          bar.appendChild(fill);
-          w.append(line, bar);
-        } else {
-          w.textContent = r.week;
-        }
-        tr.appendChild(w);
-        tr.appendChild(el('td', 'm week', (!isCount && typeof r.weekTotal === 'number') ? String(r.weekTotal) : '—'));
-
-        var s = el('td', 'm');
-        if (r.status && r.status !== 'NONE') s.appendChild(chip(r.status));
-        tr.appendChild(s);
-        tr.appendChild(el('td', 'm muted', isCount ? '—' : r.streak + ' day' + (r.streak === 1 ? '' : 's')));
-        tr.appendChild(el('td', 'm muted', r.owner));
-        body.appendChild(tr);
-      });
+      var c = el('div', 'card');
+      c.appendChild(cardHead(name));
+      groups[name].forEach(function (r) { c.appendChild(measureRow(r.measure, r.week, r.status)); });
+      tg.appendChild(c);
     });
   }
   function render2(data) {
@@ -424,45 +459,30 @@
     var body = document.getElementById('rows2');
     body.textContent = '';
     var measures = data.measures || [];
-    if (!measures.length) {
-      var tr0 = el('tr'), td0 = el('td', 'empty', 'No company measures set up yet.');
-      td0.colSpan = 5; tr0.appendChild(td0); body.appendChild(tr0);
-    }
+    if (!measures.length) body.appendChild(el('div', 'card empty', 'No company measures set up yet.'));
     measures.forEach(function (m) {
-      var tr = el('tr', m.note ? 'has-note' : '');
-      tr.appendChild(el('td', 'm', m.measure));
-      tr.appendChild(el('td', 'm', m.week));
-      tr.appendChild(el('td', 'm pct', m.pct == null ? '—' : m.pct + '%'));
-      tr.appendChild(el('td', 'm muted', m.target || ''));
-      var s = el('td', 'm');
-      if (m.status && m.status !== 'NONE') s.appendChild(chip(m.status));
-      tr.appendChild(s);
-      body.appendChild(tr);
-      if (m.note) {
-        var nr = el('tr'), nd = el('td', 'note', m.note);
-        nd.colSpan = 5; nr.appendChild(nd); body.appendChild(nr);
-      }
+      var c = el('div', 'card');
+      c.appendChild(cardHead(m.measure, hasStatus(m.status) ? chip(m.status) : null));
+      c.appendChild(el('div', 'pct' + (hasStatus(m.status) ? ' ' + m.status : ''), m.pct == null ? '—' : m.pct + '%'));
+      var target = parseFloat(m.target);
+      c.appendChild(bar(m.pct || 0, m.status, isNaN(target) ? null : target));
+      var l2 = el('div', 'line2');
+      var t = el('span', null, 'Target '); t.appendChild(el('b', null, m.target || '—'));
+      var w = el('span', null, 'This week '); w.appendChild(el('b', null, m.week));
+      l2.append(t, w);
+      c.appendChild(l2);
+      if (m.note) c.appendChild(el('div', 'note', m.note));
+      body.appendChild(c);
     });
   }
   function renderProperty(data) {
     document.getElementById('err5').textContent = '';
     document.getElementById('dot5').className = 'dot';
     document.getElementById('updated5').textContent = 'Updated ' + data.updated;
-    function fill(id, rows, twoCols) {
+    function fill(id, rows) {
       var body = document.getElementById(id);
       body.textContent = '';
-      rows.forEach(function (r) {
-        var tr = el('tr');
-        tr.appendChild(el('td', 'm', r[0]));
-        tr.appendChild(el('td', 'm', String(r[1])));
-        if (!twoCols) {
-          tr.appendChild(el('td', 'm muted', r[2] || ''));
-          var s = el('td', 'm');
-          if (r[3] && r[3] !== 'NONE') s.appendChild(chip(r[3]));
-          tr.appendChild(s);
-        }
-        body.appendChild(tr);
-      });
+      rows.forEach(function (r) { body.appendChild(measureRow(r[0], String(r[1]), r[3])); });
     }
     var m = data.maintenance || {};
     fill('rowsM', [
@@ -475,14 +495,48 @@
       ['Closed this week', m.closedThisWeek || 0, '', ''],
       ['Average days to complete (last 30 days)', m.avgDays == null ? '—' : m.avgDays, '', '']
     ]);
-    var mst = (m.stages || []).filter(function (s) { return s.count > 0; }).map(function (s) { return [s.stage, s.count, '', '']; });
-    fill('rowsMS', mst.length ? mst : [['No open jobs', 0, '', '']], true);
+
+    var mst = (m.stages || []).filter(function (s) { return s.count > 0; });
+    var maxStage = mst.reduce(function (a, s) { return Math.max(a, s.count); }, 0);
+    var msBody = document.getElementById('rowsMS');
+    msBody.textContent = '';
+    if (!mst.length) msBody.appendChild(el('div', 'empty ok-empty', 'No open jobs'));
+    mst.forEach(function (s) {
+      var r = el('div', 'stage');
+      r.append(el('div', 'row-l', s.stage), bar(s.count / maxStage * 100), el('div', 'num', String(s.count)));
+      msBody.appendChild(r);
+    });
+
     var c = data.compliance || {}, d = data.deposits || {};
     fill('rowsC', [
       ['Overdue or missing', c.overdue || 0, '0', c.overdueStatus],
       ['Due in 14 days', c.due14 || 0, '', ''],
       ['Due in 30 days', c.due30 || 0, '', '']
     ]);
+
+    var cp = data.complaints || {}, cpBody = document.getElementById('rowsCP');
+    var cpSum = document.getElementById('summaryCP');
+    cpSum.textContent = '';
+    if (hasStatus(cp.status)) cpSum.appendChild(chip(cp.status));
+    cpBody.textContent = '';
+    (cp.items || []).forEach(function (x) {
+      var r = el('div', 'row row-trim'), name = String(x.name || '');
+      var l = el('div', 'row-l', name);
+      l.title = name + (x.list ? ' (' + x.list + ')' : '');
+      r.append(l, el('div', 'age-red', x.daysOpen + (x.daysOpen === 1 ? ' day' : ' days')));
+      cpBody.appendChild(r);
+    });
+    if (!(cp.items || []).length) cpBody.appendChild(el('div', 'empty ok-empty', 'No open complaints'));
+
+    var kp = document.getElementById('kpisP');
+    kp.textContent = '';
+    [['Overdue jobs', m.overdue, m.overdueStatus],
+     ['Open complaints', cp.open, cp.status],
+     ['Compliance overdue or missing', c.overdue, c.overdueStatus],
+     ['Deposits return overdue', d.overdueReturns, d.overdueStatus]].forEach(function (k) {
+      kp.appendChild(kpi(k[0], String(k[1] || 0), null, k[2]));
+    });
+
     var drows = (d.stages || []).map(function (s) { return [s.stage, s.count, '', '']; });
     drows.push(['Return overdue', d.overdueReturns || 0, '0', d.overdueStatus]);
     drows.push(['Total in progress', d.total || 0, '', '']);
@@ -493,15 +547,15 @@
     document.getElementById('dot3').className = 'dot';
     document.getElementById('updated3').textContent = 'Updated ' + data.updated;
 
+    // "<count> waiting" pill: green when empty, red when anything is over 24 hrs, amber otherwise
     function inboxSummary(id, list) {
       var summary = document.getElementById(id);
       summary.textContent = '';
-      [['Total waiting', list.length],
-       ['Waiting over 24 hrs', list.filter(function (m) { return Number(m.hours) >= 24; }).length]].forEach(function (x, i) {
-        var c = el('div', 'count' + (i === 1 && x[1] > 0 ? ' alert' : ''));
-        c.append(x[0], ' ', el('b', null, x[1]));
-        summary.appendChild(c);
-      });
+      var late = list.filter(function (m) { return Number(m.hours) >= 24; }).length;
+      var st = !list.length ? 'GREEN' : late ? 'RED' : 'AMBER';
+      var p = el('span', 'pill ' + st, list.length + ' waiting');
+      if (late) p.title = late + ' waiting over 24 hrs';
+      summary.appendChild(p);
     }
     var cohoItems = data.items || [];
     var cohoMsgs = cohoItems.filter(function (m) { return m.type === 'Message'; });
@@ -519,20 +573,10 @@
     cohoMaintPager.set(cohoMaint);
   }
 
-  function waitingCell(m) {
-    var w = el('td', 'm');
-    if (Number(m.hours) >= 24) {
-      var c = el('span', 'chip RED'); c.append(el('i'), m.waiting); w.appendChild(c);
-    } else {
-      w.textContent = m.waiting;
-    }
-    return w;
-  }
-
-  // Table paging: 5 rows a page, auto-advance every 15s,
-  // Previous/Next pauses auto-advance for 60s. Each table pages on its own.
+  // Inbox paging: 5 rows a page, auto-advance every 15s,
+  // Previous/Next pauses auto-advance for 60s. Each card pages on its own.
   var PAGE_SIZE = 5;
-  function makePager(id, cols, emptyText, renderRow) {
+  function makePager(id, emptyText, renderRow) {
     var items = [], page = 0, pausedUntil = 0;
     function pageCount() { return Math.max(1, Math.ceil(items.length / PAGE_SIZE)); }
     function draw() {
@@ -543,17 +587,11 @@
       var pager = document.getElementById('pager' + id);
       pager.hidden = false;
       pager.style.visibility = pageCount() < 2 ? 'hidden' : 'visible';
-      document.getElementById('page' + id).textContent = 'Page ' + (page + 1) + ' of ' + pageCount();
-      if (!slice.length) {
-        var tr0 = el('tr'), td0 = el('td', 'empty', emptyText);
-        td0.colSpan = cols; tr0.appendChild(td0); body.appendChild(tr0);
-      }
+      document.getElementById('page' + id).textContent = (page + 1) + ' of ' + pageCount();
+      if (!slice.length) body.appendChild(el('div', 'item empty-item', emptyText));
       slice.forEach(function (m) { body.appendChild(renderRow(m)); });
-      // Pad with blank rows so the table is always PAGE_SIZE rows tall.
-      for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++) {
-        var f = el('tr', 'filler'), fd = el('td', null, ' ');
-        fd.colSpan = cols; f.appendChild(fd); body.appendChild(f);
-      }
+      // Pad with blank rows so the card is always PAGE_SIZE rows tall.
+      for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++) body.appendChild(el('div', 'item filler'));
     }
     function go(delta) { page = (page + delta + pageCount()) % pageCount(); draw(); }
     document.getElementById('prev' + id).addEventListener('click', function () { pausedUntil = Date.now() + 60000; go(-1); });
@@ -562,40 +600,57 @@
     return { set: function (list) { items = list; if (page >= pageCount()) page = 0; draw(); } };
   }
 
+  // One inbox row: bold first line, smaller second line (both cut with "…"), age on the right
+  function itemRow(main, second, m, unread) {
+    var r = el('div', 'item'), t = el('div', 'item-t');
+    var a = el('div', 'item-1', main || '—'); a.title = main || '';
+    var b = el('div', 'item-2'); b.title = second || '';
+    if (unread) b.appendChild(el('span', 'tag', 'Unread'));
+    b.append(second || '');
+    t.append(a, b);
+    r.append(t, el('div', 'age', m.waiting));
+    return r;
+  }
   function cohoRow(m) {
-    var tr = el('tr');
-    tr.appendChild(waitingCell(m));
-    tr.appendChild(el('td', 'm', m.subject));
-    tr.appendChild(el('td', 'm', m.from));
-    tr.appendChild(el('td', 'm muted', m.property));
-    return tr;
+    var who = [m.from, m.property].filter(function (x) { return x && x !== '—'; }).join(' · ');
+    return itemRow(m.subject, who, m);
   }
   function emailRow(m) {
-    var tr = el('tr');
-    tr.appendChild(waitingCell(m));
-    tr.appendChild(el('td', 'm', m.from));
-    var s = el('td', 'm', m.subject);
-    if (m.unread) s.prepend(el('span', 'tag', 'Unread'));
-    tr.appendChild(s);
-    return tr;
+    return itemRow(m.from, m.subject, m, m.unread);
   }
   var NOTHING = 'Nothing waiting';
-  var cohoPager = makePager('3', 4, NOTHING, cohoRow);
-  var cohoMaintPager = makePager('K', 4, NOTHING, cohoRow);
-  var emailPager = makePager('E', 3, NOTHING, emailRow);
-  var mgmtPager = makePager('G', 3, NOTHING, emailRow);
+  var cohoPager = makePager('3', NOTHING, cohoRow);
+  var cohoMaintPager = makePager('K', NOTHING, cohoRow);
+  var emailPager = makePager('E', NOTHING, emailRow);
+  var mgmtPager = makePager('G', NOTHING, emailRow);
 
   // Tabs. The web app runs in an iframe, so the hash lives on the top page:
   // read it with google.script.url and set it with google.script.history.
   var TABS = ['people', 'company', 'inbox', 'property'];      // the #rotate cycle
   var ALL_TABS = TABS.concat(['history']);        // history only opens when clicked
+  var PAGE_INFO = {
+    people: ['People', 'Calls today against target, plus the lettings and property team'],
+    company: ['Company', 'Whole-team measures for the week'],
+    inbox: ['Inbox', 'Emails and Coho messages still waiting for a reply'],
+    property: ['Property', 'Maintenance, complaints, compliance and deposits'],
+    history: ['History', 'The daily report saved every weekday evening'],
+  };
   var rotateTimer = null;
   function show(tab) {
     ALL_TABS.forEach(function (t) {
       document.getElementById('screen-' + t).hidden = t !== tab;
     });
     document.querySelectorAll('.tab').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.getElementById('pageTitle').textContent = PAGE_INFO[tab][0];
+    document.getElementById('pageDesc').textContent = PAGE_INFO[tab][1];
+    // The menu shows the "Updated" time of the section on screen (History shows People's)
+    var metaFor = tab === 'history' ? 'people' : tab;
+    document.querySelectorAll('.meta[data-for]').forEach(function (m) {
+      m.hidden = m.getAttribute('data-for') !== metaFor;
     });
     if (tab === 'history') loadHistory();
   }
@@ -624,8 +679,7 @@
       wrap.hidden = true;
       var b = document.getElementById('historyBody');
       b.textContent = '';
-      var p = el('div', 'panel'); p.appendChild(el('div', 'empty', 'No daily reports saved yet.'));
-      b.appendChild(p);
+      b.appendChild(el('div', 'card empty', 'No daily reports saved yet.'));
       return;
     }
     var menu = document.getElementById('dayMenu');
@@ -641,7 +695,7 @@
     wrap.hidden = false;
     pickDay(days.indexOf(currentDay) >= 0 ? currentDay : days[0]);
   }
-  // Custom date dropdown (the browser's own <select> list can't be themed).
+  // Custom date dropdown (the browser's own <select> list can't be styled).
   var currentDay = '';
   function pickDay(d) {
     currentDay = d;
@@ -673,11 +727,10 @@
     var b = document.getElementById('historyBody');
     b.textContent = '';
     var rows = (histData.rows || []).filter(function (r) { return r[0] === day; });
-    ['People', 'Company', 'Inbox', 'Property'].forEach(function (screen, i) {
-      var sec = el('div', 'section' + (i === 0 ? ' first' : ''));
-      sec.appendChild(el('h2', null, screen));
-      b.appendChild(sec);
-      var panel = el('div', 'panel'), table = el('table', 'company hist');
+    ['People', 'Company', 'Inbox', 'Property'].forEach(function (screen) {
+      b.appendChild(el('h2', null, screen));
+      // The table scrolls inside its card on a phone, not the page.
+      var card = el('div', 'card table-card'), table = el('table');
       // Company and Inbox rows all belong to "Company", so only People shows the Person column.
       var showPerson = screen === 'People';
       var cols = showPerson ? ['Person', 'Measure', 'Target', 'Number', 'Status'] : ['Measure', 'Target', 'Number', 'Status'];
@@ -705,23 +758,23 @@
             p.rowSpan = groups[name].length;
             var who = el('div', 'who');
             var av = el('span', 'avatar', name.trim().charAt(0).toUpperCase());
-            av.style.background = 'hsl(' + hue(name) + ' 55% 70%)';
+            av.style.background = 'hsl(' + hue(name) + ' 45% 70%)';
             who.append(av, name);
             p.appendChild(who);
             tr.appendChild(p);
           }
-          tr.appendChild(el('td', 'm', r[3]));
-          tr.appendChild(el('td', 'm muted', r[4]));
-          tr.appendChild(el('td', 'm', r[5]));
-          var s = el('td', 'm');
-          if (r[6] && r[6] !== 'NONE') s.appendChild(chip(r[6]));
+          tr.appendChild(el('td', null, r[3]));
+          tr.appendChild(el('td', 'muted', r[4]));
+          tr.appendChild(el('td', 'num', r[5]));
+          var s = el('td');
+          if (hasStatus(r[6])) s.appendChild(chip(r[6]));
           tr.appendChild(s);
           body.appendChild(tr);
         });
       });
       table.append(thead, body);
-      panel.appendChild(table);
-      b.appendChild(panel);
+      card.appendChild(table);
+      b.appendChild(card);
     });
   }
   function applyHash(hash) {
