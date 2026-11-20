@@ -150,6 +150,9 @@
   .inbox-card { display:flex; flex-direction:column; }
   .item { display:flex; align-items:center; gap:12px; height:62px; border-top:1px solid var(--line); }
   .item.filler { border-top-color:transparent; }
+  a.row { color:inherit; text-decoration:none; }
+  a.row:hover .row-l { text-decoration:underline; }
+  .row.filler { border-top-color:transparent; }
   .item-t { flex:1; min-width:0; }
   .item-t div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .item-1 { font-weight:700; }
@@ -305,17 +308,22 @@
         <div id="rowsMS"></div>
       </div>
       <div class="card">
-        <div class="card-head"><h3>Complaints</h3><span id="summaryCP"></span></div>
-        <div class="card-sub">Oldest open</div>
-        <div id="rowsCP"></div>
-      </div>
-      <div class="card">
         <div class="card-head"><h3>Compliance</h3></div>
         <div id="rowsC"></div>
       </div>
-      <div class="card span-all">
+      <div class="card">
         <div class="card-head"><h3>Deposits</h3></div>
         <div id="rowsD"></div>
+      </div>
+      <div class="card inbox-card span-all">
+        <div class="card-head"><h3>Complaints</h3><span id="summaryCP"></span></div>
+        <div class="card-sub" id="subCP">Oldest open</div>
+        <div id="rowsCP"></div>
+        <div class="pager" id="pagerCP" hidden>
+          <span id="pageCP"></span>
+          <button id="prevCP" aria-label="Previous page">&#8249;</button>
+          <button id="nextCP" aria-label="Next page">&#8250;</button>
+        </div>
       </div>
     </div>
     <div class="err" id="err5"></div>
@@ -514,19 +522,12 @@
       ['Due in 30 days', c.due30 || 0, '', '']
     ]);
 
-    var cp = data.complaints || {}, cpBody = document.getElementById('rowsCP');
+    var cp = data.complaints || {};
     var cpSum = document.getElementById('summaryCP');
     cpSum.textContent = '';
     if (hasStatus(cp.status)) cpSum.appendChild(chip(cp.status));
-    cpBody.textContent = '';
-    (cp.items || []).forEach(function (x) {
-      var r = el('div', 'row row-trim'), name = String(x.name || '');
-      var l = el('div', 'row-l', name);
-      l.title = name + (x.list ? ' (' + x.list + ')' : '');
-      r.append(l, el('div', 'age-red', x.daysOpen + (x.daysOpen === 1 ? ' day' : ' days')));
-      cpBody.appendChild(r);
-    });
-    if (!(cp.items || []).length) cpBody.appendChild(el('div', 'empty ok-empty', 'No open complaints'));
+    document.getElementById('subCP').textContent = (cp.open || 0) + ' open, oldest first';
+    complaintsPager.set(cp.items || []);
 
     var kp = document.getElementById('kpisP');
     kp.textContent = '';
@@ -575,8 +576,13 @@
 
   // Inbox paging: 5 rows a page, auto-advance every 15s,
   // Previous/Next pauses auto-advance for 60s. Each card pages on its own.
+  // opts (optional): size = rows a page, auto = false to turn off auto-advance,
+  // empty = function returning the empty-state element, filler = class for padding rows,
+  // padSingle = false to only pad when there is more than one page.
   var PAGE_SIZE = 5;
-  function makePager(id, emptyText, renderRow) {
+  function makePager(id, emptyText, renderRow, opts) {
+    opts = opts || {};
+    var PAGE_SIZE = opts.size || 5, filler = opts.filler || 'item filler';
     var items = [], page = 0, pausedUntil = 0;
     function pageCount() { return Math.max(1, Math.ceil(items.length / PAGE_SIZE)); }
     function draw() {
@@ -588,15 +594,17 @@
       pager.hidden = false;
       pager.style.visibility = pageCount() < 2 ? 'hidden' : 'visible';
       document.getElementById('page' + id).textContent = (page + 1) + ' of ' + pageCount();
-      if (!slice.length) body.appendChild(el('div', 'item empty-item', emptyText));
+      if (!slice.length) body.appendChild(opts.empty ? opts.empty() : el('div', 'item empty-item', emptyText));
       slice.forEach(function (m) { body.appendChild(renderRow(m)); });
       // Pad with blank rows so the card is always PAGE_SIZE rows tall.
-      for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++) body.appendChild(el('div', 'item filler'));
+      if (opts.padSingle !== false || pageCount() > 1)
+        for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++) body.appendChild(el('div', filler));
     }
     function go(delta) { page = (page + delta + pageCount()) % pageCount(); draw(); }
     document.getElementById('prev' + id).addEventListener('click', function () { pausedUntil = Date.now() + 60000; go(-1); });
     document.getElementById('next' + id).addEventListener('click', function () { pausedUntil = Date.now() + 60000; go(1); });
-    setInterval(function () { if (Date.now() >= pausedUntil && pageCount() > 1) go(1); }, 15 * 1000);
+    if (opts.auto !== false)
+      setInterval(function () { if (Date.now() >= pausedUntil && pageCount() > 1) go(1); }, 15 * 1000);
     return { set: function (list) { items = list; if (page >= pageCount()) page = 0; draw(); } };
   }
 
@@ -623,6 +631,21 @@
   var cohoMaintPager = makePager('K', NOTHING, cohoRow);
   var emailPager = makePager('E', NOTHING, emailRow);
   var mgmtPager = makePager('G', NOTHING, emailRow);
+
+  // Complaints (Property tab): 8 a page, oldest first, no auto-advance. Each row opens its ClickUp task.
+  function complaintRow(x) {
+    var name = String(x.name || '');
+    var r = el(x.url ? 'a' : 'div', 'row row-trim');
+    if (x.url) { r.href = x.url; r.target = '_blank'; r.rel = 'noopener'; }
+    var l = el('div', 'row-l', name);
+    l.title = name + (x.list ? ' (' + x.list + ')' : '');
+    r.append(l, el('div', 'age-red', x.daysOpen + (x.daysOpen === 1 ? ' day' : ' days')));
+    return r;
+  }
+  var complaintsPager = makePager('CP', '', complaintRow, {
+    size: 8, auto: false, filler: 'row filler', padSingle: false,
+    empty: function () { return el('div', 'empty ok-empty', 'No open complaints'); }
+  });
 
   // Tabs. The web app runs in an iframe, so the hash lives on the top page:
   // read it with google.script.url and set it with google.script.history.
