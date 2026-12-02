@@ -200,6 +200,17 @@
   .person-rows .row:first-child { border-top:0; }
   .ring-cap { margin-top:8px; color:var(--muted); font-size:12px; text-align:center; }
   @media (max-width:480px) { .person-body { flex-direction:column; align-items:stretch; } .person-body > div:first-child { align-self:center; } }
+  /* Latest jobs under each Property team card: name (cut with …), time to first action, status pill */
+  .jobs { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+  .jobs-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:4px; }
+  .jobs-head b { font-size:14px; }
+  .jobs-head small { color:var(--muted); font-size:12px; }
+  .job { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line); color:inherit; text-decoration:none; }
+  .jobs-head + .job { border-top:0; }
+  .job-n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+  a.job:hover .job-n { text-decoration:underline; }
+  .job-t { flex:none; color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap; }
+  .job-none { padding:8px 0; color:var(--muted); font-size:14px; }
 
   /* Rings: a conic-gradient circle filled to --p (0-100) with a dark circle on top */
   .ring { --p:0; position:relative; flex:none; width:88px; height:88px; border-radius:50%;
@@ -636,7 +647,32 @@
     });
     body.appendChild(list);
     c.appendChild(body);
+    var jobs = el('div', 'jobs');
+    jobs.setAttribute('data-person', name);
+    c.appendChild(jobs);
+    fillJobs(jobs);
     return c;
+  }
+  // Latest jobs: filled from the property data (latestJobs), again whenever either data set loads
+  var JOB_PILL = { 'ON TIME': ['GREEN', 'On time'], LATE: ['RED', 'Late'], PENDING: ['AMBER', 'Pending'] };
+  function fillJobs(box) {
+    var all = (DATA.property || {}).latestJobs;
+    box.textContent = '';
+    box.hidden = !all;
+    if (!all) return;
+    var head = el('div', 'jobs-head');
+    head.append(el('b', null, 'Latest jobs'), el('small', null, 'Time to first action'));
+    box.appendChild(head);
+    var jobs = all[box.getAttribute('data-person')] || [];
+    if (!jobs.length) box.appendChild(el('div', 'job-none', 'No jobs this week yet.'));
+    jobs.forEach(function (j) {
+      var row = el(j.url ? 'a' : 'div', 'job');
+      if (j.url) { row.href = j.url; row.target = '_blank'; row.rel = 'noopener'; }
+      row.title = j.name;
+      var p = JOB_PILL[j.status] || ['', j.status];
+      row.append(el('span', 'job-n', j.name), el('span', 'job-t', j.time), el('span', 'pill ' + p[0], p[1]));
+      box.appendChild(row);
+    });
   }
   function render2(data) {
     document.getElementById('err2').textContent = '';
@@ -758,6 +794,7 @@
     foot.appendChild(el('b', 'num' + (hasStatus(d.overdueStatus) ? ' ' + d.overdueStatus : ''), fmt(d.overdueReturns || 0)));
     dBody.append(depRows, foot);
     DATA.property = data;
+    document.querySelectorAll('.jobs[data-person]').forEach(fillJobs);
     setBadge('badgeProperty', m.overdue);
     renderOverview();
   }
