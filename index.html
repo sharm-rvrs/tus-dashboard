@@ -129,6 +129,7 @@
   .kpi-l { color:var(--muted); font-size:14px; }
   .kpi-n { margin-top:6px; font-size:30px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
   .kpi-n small { font-size:15px; font-weight:400; color:var(--muted); }
+  .kpi-note { margin-top:4px; font-size:12px; color:#8A8F98; }
 
   /* Pills show the status word */
   .pill { display:inline-flex; align-items:center; flex:none; padding:3px 10px; border-radius:999px; font-size:12px;
@@ -510,6 +511,13 @@
   }
   function fmt(n) { return Number(n || 0).toLocaleString('en-GB'); }
   // Summary card: small label, big number (in the status colour when given)
+  // Team total includes viewings booked by people outside the callers; the grey line says how many
+  function viewingsKpi(data) {
+    var box = kpi('Viewings booked this week', typeof data.viewingsBooked === 'number' ? fmt(data.viewingsBooked) : '—');
+    var others = Number(data.viewingsBookedOther) || 0;
+    if (others > 0) box.appendChild(el('div', 'kpi-note', 'incl. ' + fmt(others) + ' by others'));
+    return box;
+  }
   function kpi(label, value, small, status) {
     var box = el('div', 'card');
     var n = el('div', 'kpi-n' + (hasStatus(status) ? ' ' + status : ''), value);
@@ -569,7 +577,11 @@
     kp.append(
       kpi('Team calls today', fmt(sumCalls), ' / ' + fmt(sumGoal)),
       kpi('Callers on target', String(onTarget), ' of ' + callers.length),
-      kpi('Calls this week', fmt(sumWeek))
+      kpi('Calls this week', fmt(sumWeek)),
+      viewingsKpi(data),
+      // Team totals from ClickUp "Empty Units"; plain numbers, no status colour yet
+      kpi('Holding deposits this week', typeof data.holdingDeposits === 'number' ? fmt(data.holdingDeposits) : '—'),
+      kpi('Contracts signed this week', typeof data.contractsSigned === 'number' ? fmt(data.contractsSigned) : '—')
     );
 
     var cg = document.getElementById('callers');
@@ -587,6 +599,9 @@
       var wk = el('div', null, 'This week ');
       wk.appendChild(el('b', null, typeof r.weekTotal === 'number' ? fmt(r.weekTotal) : '—'));
       t.appendChild(wk);
+      var vb = el('div', null, 'Viewings booked this week: ');
+      vb.appendChild(el('b', null, typeof r.viewingsBooked === 'number' ? fmt(r.viewingsBooked) : '—'));
+      t.appendChild(vb);
       c.append(ring(r.calls / r.goal * 100, r.status, fmt(r.calls), 'of ' + fmt(r.goal)), t);
       cg.appendChild(c);
     });
