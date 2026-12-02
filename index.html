@@ -45,6 +45,10 @@
   .tab:hover { background:#1D1F23; }
   .tab.on { background:var(--on-bg); color:var(--on-tx); }
   .tab svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  /* Small red count pill on the right of a menu item (hidden when 0) */
+  .badge { margin-left:auto; padding:2px 7px; border-radius:999px; background:#3A1C1C; color:#FF8A80;
+           font-size:11px; font-weight:700; line-height:1.3; text-align:center; }
+  .badge[hidden] { display:none; }
   .metas { flex:none; min-width:0; max-width:100%; }
   .meta { display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--border); border-radius:999px;
           color:var(--muted); font-size:13px; min-width:0; }
@@ -58,6 +62,19 @@
   .page-t { min-width:0; }
   .page-head h1 { margin:0; font-size:26px; font-weight:700; line-height:1.2; }
   .page-head p { margin:6px 0 0; color:var(--muted); }
+
+  /* Page tabs: text tabs under the page title, green underline on the active one */
+  /* Tab row: tabs on the left, extra controls (History's Day picker) on the right, one line under both */
+  .tabrow { display:flex; align-items:flex-end; gap:12px 20px; margin:-6px 0 22px; box-shadow:inset 0 -1px 0 var(--line); }
+  .tabrow[hidden], .tab-extra[hidden] { display:none; }
+  .tab-extra { flex:none; margin-left:auto; padding-bottom:8px; }
+  .tab-extra .toolbar { margin:0; }
+  .subtabs { flex:1; min-width:0; display:flex; gap:28px; overflow-x:auto; scrollbar-width:none; }
+  .subtabs::-webkit-scrollbar { display:none; }
+  .subtab { flex:none; padding:10px 0 12px; border:0; border-bottom:2px solid transparent; background:none;
+            color:var(--muted); font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; }
+  .subtab:hover { color:var(--text); }
+  .subtab.on { color:var(--text); border-bottom-color:var(--accent); }
 
   @media (max-width:760px) {
     .app { display:block; position:relative; }
@@ -75,8 +92,14 @@
     .tab { flex:none; min-height:40px; padding:0 16px; border-color:var(--border); border-radius:999px; font-size:14px; }
     .tab.on { border-color:var(--on-bd); }
     .tab svg { display:none; }
+    .badge { margin-left:8px; }
     .main { padding:20px 16px 40px; }
     .page-head h1 { font-size:22px; }
+    /* Phone: Day picker on its own line above the tabs */
+    .tabrow { flex-direction:column-reverse; align-items:stretch; margin:-8px -16px 18px; padding:0 16px; }
+    .tab-extra { margin-left:0; padding-bottom:4px; }
+    .subtabs { gap:22px; }
+    .subtab { font-size:14px; }
   }
 
   .screen[hidden] { display:none; }
@@ -90,9 +113,8 @@
   .g-kpi     { grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
   .g-caller  { grid-template-columns:repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
   .g-team    { grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-  .g-company { grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
   /* Inbox and Property: never more than 2 columns (each column at least 420px, else 1 column) */
-  .g-inbox   { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); }
+  .g-inbox   { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); align-items:start; }
   .g-prop    { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); margin-top:14px; }
   .span-all { grid-column:1 / -1; }
   .stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
@@ -114,17 +136,9 @@
   .tag { display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:700;
          vertical-align:1px; background:var(--amber-bg); color:var(--amber-tx); }
 
-  /* Progress bars */
-  .bar { position:relative; height:8px; background:var(--track); border-radius:999px; overflow:hidden; }
-  .bar span { display:block; height:100%; border-radius:999px; background:var(--s-fill, var(--accent)); }
-  .bar .mark { position:absolute; top:0; bottom:0; width:2px; background:var(--text); opacity:.45; }
 
   /* People */
   .caller-name { font-size:17px; }
-  .big { margin:2px 0 12px; font-size:34px; font-weight:700; line-height:1.1; }
-  .big small { font-size:16px; font-weight:400; color:var(--muted); }
-  .sub { margin-top:10px; color:var(--label); font-size:14px; }
-  .sub b { color:var(--text); }
 
   /* Measure rows: label left, number and pill right */
   .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:44px; padding:8px 0;
@@ -133,23 +147,101 @@
   .row-r { display:flex; align-items:center; gap:10px; flex:none; }
   .num { font-weight:700; text-align:right; }
   .row-trim .row-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; overflow-wrap:normal; }
-  .age-red { color:var(--red-tx); font-weight:700; white-space:nowrap; }
+  /* Age text: grey when recent, amber when getting old, red when old (Complaints and Inbox) */
+  .age-t { flex:none; color:var(--muted); font-size:14px; font-weight:700; white-space:nowrap; }
+  .age-t.AMBER, .age-t.RED { color:var(--s-tx); }
 
   /* Maintenance by stage: green bar sized against the biggest stage */
-  .stage { display:grid; grid-template-columns:minmax(0, 1fr) minmax(60px, 34%) 36px; align-items:center; gap:12px;
-           min-height:44px; padding:8px 0; border-top:1px solid var(--line); }
-  .stage .bar { height:6px; }
+  /* Maintenance by stage: one row of connected arrows (clip-path chevrons) */
+  .chevrons { display:flex; gap:4px; overflow-x:auto; padding-bottom:2px; scrollbar-width:thin; }
+  .chev { flex:1 0 112px; display:flex; flex-direction:column; justify-content:center; min-height:84px;
+          padding:10px 22px 10px 26px; background:var(--green-bg); color:var(--green-tx);
+          clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); }
+  .chev:first-child { padding-left:16px; clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+  .chev.top { background:var(--amber-bg); color:var(--amber-tx); }
+  .chev b { font-size:26px; line-height:1.1; }
+  .chev span { margin-top:4px; color:var(--label); font-size:12px; line-height:1.25; }
 
-  /* Company */
-  .pct { margin:2px 0 12px; font-size:40px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
-  .line2 { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:10px; color:var(--muted); font-size:14px; }
-  .line2 b { color:var(--text); }
-  .note { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  /* Compliance: one thin bar split red / amber / grey, the 3 numbers under it */
+  .split { display:flex; height:8px; margin:6px 0 12px; border-radius:999px; overflow:hidden; background:var(--track); gap:2px; }
+  .split span { display:block; height:100%; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--label); font-size:14px; }
+  .legend span { display:inline-flex; align-items:center; gap:7px; }
+  .legend i { width:9px; height:9px; border-radius:50%; flex:none; }
+  .legend b { color:var(--text); }
+
+  /* Deposits: a row per stage (name, thin bar sized against the biggest stage, number).
+     Biggest stage amber, the rest dark green bars with white numbers. */
+  .deprows { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:8px; margin-bottom:12px; }
+  .deprow { display:grid; grid-template-columns:minmax(0, 170px) minmax(40px, 1fr) 40px; align-items:center; gap:14px; }
+  .deprow .row-l { font-size:14px; }
+  .dbar { height:6px; border-radius:999px; background:var(--track); overflow:hidden; }
+  .dbar span { display:block; height:100%; border-radius:999px; background:#2E5A42; }
+  .deprow .num { color:var(--text); }
+  .deprow.top .dbar span { background:var(--amber); }
+  .deprow.top .num { color:var(--amber-tx); }
+  /* Deposits stretches to the bottom of the Maintenance card, total line at the bottom */
+  .grow { flex:1; display:flex; flex-direction:column; }
+  .grow-body { flex:1; display:flex; flex-direction:column; }
+  .grow-body .foot { margin-top:auto; }
+  .foot { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  .foot b { color:var(--text); }
+
+  /* Property team cards: avatar header, ring left, rows right */
+  .person-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .person-head .avatar { width:40px; height:40px; font-size:16px; }
+  .person-head b { display:block; font-size:16px; }
+  .person-head small { display:block; color:var(--muted); font-size:13px; }
+  .person-body { display:flex; align-items:center; gap:20px; }
+  .person-body .ring { width:116px; height:116px; }
+  .person-body .ring-in { inset:11px; }
+  .person-body .ring-n { font-size:26px; }
+  .person-rows { flex:1; min-width:0; }
+  .person-rows .row:first-child { border-top:0; }
+  .ring-cap { margin-top:8px; color:var(--muted); font-size:12px; text-align:center; }
+  @media (max-width:480px) { .person-body { flex-direction:column; align-items:stretch; } .person-body > div:first-child { align-self:center; } }
+
+  /* Rings: a conic-gradient circle filled to --p (0-100) with a dark circle on top */
+  .ring { --p:0; position:relative; flex:none; width:88px; height:88px; border-radius:50%;
+          background:conic-gradient(var(--s-fill, var(--off)) calc(var(--p) * 1%), var(--track) 0); }
+  .ring-in { position:absolute; inset:9px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+             border-radius:50%; background:var(--card); line-height:1.1; }
+  .ring-n { font-size:22px; font-weight:700; color:var(--s-tx, var(--text)); }
+  .ring-in small { color:var(--muted); font-size:11px; margin-top:2px; }
+  .ring-row { display:flex; align-items:center; gap:16px; min-width:0; }
+  .ring-t { flex:1; min-width:0; }
+  .ring-t b { display:block; font-size:16px; overflow-wrap:anywhere; }
+  .ring-t div { margin-top:4px; color:var(--muted); font-size:14px; }
+  .ring-t .say { font-weight:700; color:var(--s-tx, var(--label)); }
+  .ring-t div b { display:inline; font-size:inherit; color:var(--text); }
+
+  /* Overview */
+  .g-over  { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); }
+  .g-three { grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin-top:14px; }
+  .att { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:8px 0; border:0;
+         border-top:1px solid var(--line); background:none; color:var(--label); text-align:left; cursor:pointer; }
+  .att:hover .att-t { color:var(--text); text-decoration:underline; }
+  .att-dot { width:10px; height:10px; flex:none; border-radius:50%; background:var(--s-fill, var(--off)); }
+  .att-t { flex:1; min-width:0; }
+  .att-s { flex:none; color:var(--muted); font-size:12px; }
+  .measure-rings { display:flex; flex-direction:column; }
+  .measure-rings .ring-row { padding:14px 0; border-top:1px solid var(--line); }
+  .num.RED, .num.AMBER, .num.GREEN { color:var(--s-tx); }
+  .open-link { flex:none; padding:4px 0; border:0; background:none; color:var(--accent); font-size:14px; font-weight:700; cursor:pointer; }
+  .open-link:hover { text-decoration:underline; }
+
 
   /* Inbox */
   .inbox-card { display:flex; flex-direction:column; }
-  .item { display:flex; align-items:center; gap:12px; height:62px; border-top:1px solid var(--line); }
-  .item.filler { border-top-color:transparent; }
+  .item { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
+  .item.filler { visibility:hidden; }
+  /* Laptop: the 4 inbox boxes fill the screen under the title (2 rows, each half);
+     fitInbox() sets --inbox-off and works out how many rows fit. Phones scroll as normal. */
+  .g-inbox.fit { height:calc(100vh - var(--inbox-off, 220px)); grid-template-rows:repeat(2, minmax(0, 1fr)); align-items:stretch; }
+  .g-inbox.fit .inbox-card { min-height:0; overflow:hidden; }
+  .g-inbox.fit .inbox-card > [id^="rows"] { min-height:0; overflow:hidden; }
+  body.inbox-fit .main { padding-bottom:24px; }
+  .err:empty { display:none; }
   a.row { color:inherit; text-decoration:none; }
   a.row:hover .row-l { text-decoration:underline; }
   .row.filler { border-top-color:transparent; }
@@ -157,7 +249,6 @@
   .item-t div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .item-1 { font-weight:700; }
   .item-2 { color:var(--muted); font-size:13px; margin-top:2px; }
-  .age { flex:none; color:var(--red-tx); font-size:14px; font-weight:700; white-space:nowrap; }
   .item.empty-item { color:var(--green-tx); }
   .pager { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:auto; padding-top:12px;
            border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
@@ -176,7 +267,7 @@
              border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:15px; font-weight:700; cursor:pointer; }
   .daypick:hover { background:#202227; }
   .daypick svg { color:var(--muted); }
-  .daymenu { position:absolute; left:0; top:calc(100% + 6px); z-index:10; min-width:100%; max-height:300px; overflow-y:auto;
+  .daymenu { position:absolute; right:0; top:calc(100% + 6px); z-index:10; min-width:100%; max-height:300px; overflow-y:auto;
              padding:4px; background:var(--card); border:1px solid var(--border); border-radius:10px;
              box-shadow:0 12px 32px rgba(0,0,0,.5); }
   .daymenu[hidden] { display:none; }
@@ -185,11 +276,17 @@
   .dayopt:hover { background:#24272C; }
   .dayopt.on { background:var(--on-bg); color:var(--on-tx); font-weight:700; }
   .table-card { padding:0; overflow-x:auto; }
-  .table-card td { white-space:nowrap; }
-  table { width:100%; min-width:560px; border-collapse:collapse; }
-  th { padding:11px 18px; text-align:left; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;
+  .table-card td { white-space:normal; overflow-wrap:anywhere; }
+  /* Person, Target and Number never wrap */
+  .table-card td.person, .table-card td.muted, .table-card td.num { white-space:nowrap; overflow-wrap:normal; }
+  /* History: Person 230, Measure the rest, Target 140, Number 150 (right), Status 90 */
+  table { width:100%; min-width:820px; border-collapse:collapse; table-layout:fixed; }
+  col.c-person { width:230px; } col.c-target { width:140px; } col.c-num { width:150px; } col.c-status { width:90px; }
+  th { padding:10px 16px; text-align:left; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;
        letter-spacing:.05em; white-space:nowrap; border-bottom:1px solid var(--line); }
-  td { padding:11px 18px; border-bottom:1px solid var(--line); vertical-align:middle; color:var(--label); }
+  td { padding:10px 16px; border-bottom:1px solid var(--line); vertical-align:middle; color:var(--label); }
+  th.r, td.r { text-align:right; }
+  .who-group { font-weight:700; color:var(--text); white-space:nowrap; }
   tbody tr:last-child td { border-bottom:0; }
   tbody tr.first td { border-top:1px solid var(--line); }
   td.person { vertical-align:top; border-right:1px solid var(--line); }
@@ -208,14 +305,14 @@
       <span class="brand-t"><b>Scoreboard</b><small>The Urban Space</small></span>
     </div>
     <nav class="nav" id="tabs" aria-label="Sections">
-      <button class="tab" data-tab="people">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.1.7 3.5 2.7 3.5 5.6"/></svg>People</button>
-      <button class="tab" data-tab="company">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg>Company</button>
-      <button class="tab" data-tab="inbox">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>Inbox</button>
+      <button class="tab" data-tab="overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg>Overview</button>
+      <button class="tab" data-tab="lettings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>Lettings</button>
       <button class="tab" data-tab="property">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>Property</button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>Property<span class="badge" id="badgeProperty" title="Overdue jobs" hidden></span></button>
+      <button class="tab" data-tab="inbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>Inbox<span class="badge" id="badgeInbox" title="Waiting for a reply" hidden></span></button>
       <button class="tab" data-tab="history">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
     </nav>
@@ -225,37 +322,70 @@
   <div class="inner">
   <header class="page-head">
     <div class="page-t">
-      <h1 id="pageTitle">People</h1>
-      <p id="pageDesc">Calls today against target, plus the lettings and property team</p>
+      <h1 id="pageTitle">Overview</h1>
+      <p id="pageDesc">What needs attention today, company measures and each section at a glance</p>
     </div>
     <div class="metas">
-      <div class="meta" data-for="people"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
-      <div class="meta" data-for="company" hidden><span class="dot" id="dot2"></span><span id="updated2">Loading…</span></div>
+      <div class="meta" data-for="people" hidden><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+      <div class="meta" data-for="company"><span class="dot" id="dot2"></span><span id="updated2">Loading…</span></div>
       <div class="meta" data-for="inbox" hidden><span class="dot" id="dot3"></span><span id="updated3">Loading…</span></div>
       <div class="meta" data-for="property" hidden><span class="dot" id="dot5"></span><span id="updated5">Loading…</span></div>
     </div>
   </header>
+  <div class="tabrow" id="tabrow" hidden>
+    <nav class="subtabs" id="subtabs" role="tablist" aria-label="Page tabs"></nav>
+    <!-- History: Day picker on the right of the tab row -->
+    <div class="tab-extra" id="tabExtra" hidden>
+      <div class="toolbar" id="dayPick" hidden>
+        <span class="lbl" id="dayLbl">Day</span>
+        <div class="daypick-wrap">
+          <button type="button" class="daypick" id="dayBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dayLbl dayLabel">
+            <span id="dayLabel"></span>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="daymenu" id="dayMenu" role="listbox" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <section class="screen" id="screen-people">
+  <!-- Lettings > Callers -->
+  <section class="screen" id="screen-callers" hidden>
     <div class="grid g-kpi" id="kpisPeople"></div>
     <h2>Calls today</h2>
     <div class="grid g-caller" id="callers"><div class="card empty">Loading…</div></div>
-    <h2>Lettings | Property Team</h2>
-    <div class="grid g-team" id="team"></div>
-    <h2>Finance</h2>
-    <div class="grid g-team">
-      <div class="card empty">Coming soon</div>
-    </div>
-    <div class="err" id="err"></div>
   </section>
 
-  <section class="screen" id="screen-company" hidden>
-    <div class="grid g-company" id="rows2"><div class="card empty">Loading…</div></div>
+  <!-- Lettings > Referencing and adverts (Joseph) -->
+  <section class="screen" id="screen-joseph" hidden>
+    <div class="grid g-team" id="teamJ"><div class="card empty">Loading…</div></div>
+  </section>
+
+  <!-- Property > Property team (Michael and Charm) -->
+  <section class="screen" id="screen-propteam" hidden>
+    <div class="grid g-team" id="teamMC"><div class="card empty">Loading…</div></div>
+  </section>
+  <!-- Errors loading the People data (Callers, Joseph, Michael and Charm) -->
+  <div class="err" id="err" hidden></div>
+
+  <!-- Overview (the old Company page) -->
+  <section class="screen" id="screen-company">
+    <div class="grid g-over">
+      <div class="card">
+        <div class="card-head"><h3>Needs attention today</h3></div>
+        <div id="attention"><div class="empty">Loading…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Company measures</h3></div>
+        <div class="measure-rings" id="rows2"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+    <div class="grid g-three" id="overCards"></div>
     <div class="err" id="err2"></div>
   </section>
 
   <section class="screen" id="screen-inbox" hidden>
-    <div class="grid g-inbox">
+    <div class="grid g-inbox" id="inboxGrid">
       <div class="card inbox-card">
         <div class="card-head"><h3>Lettings emails</h3><span id="summaryE"></span></div>
         <div id="rowsE"></div>
@@ -296,27 +426,30 @@
     <div class="err" id="err3"></div>
   </section>
 
+  <!-- Property > Maintenance and compliance (the old Property page) -->
   <section class="screen" id="screen-property" hidden>
     <div class="grid g-kpi" id="kpisP"></div>
     <div class="grid g-prop">
-      <div class="card">
-        <div class="card-head"><h3>Maintenance</h3></div>
-        <div id="rowsM"></div>
-      </div>
-      <div class="card">
+      <div class="card span-all">
         <div class="card-head"><h3>Maintenance by stage</h3></div>
         <div id="rowsMS"></div>
       </div>
       <div class="card">
-        <div class="card-head"><h3>Compliance</h3></div>
-        <div id="rowsC"></div>
+        <div class="card-head"><h3>Maintenance</h3></div>
+        <div id="rowsM"></div>
       </div>
-      <div class="card">
-        <div class="card-head"><h3>Deposits</h3></div>
-        <div id="rowsD"></div>
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><h3>Compliance</h3></div>
+          <div id="rowsC"></div>
+        </div>
+        <div class="card grow">
+          <div class="card-head"><h3>Deposits</h3></div>
+          <div class="grow-body" id="rowsD"></div>
+        </div>
       </div>
       <div class="card inbox-card span-all">
-        <div class="card-head"><h3>Complaints</h3><span id="summaryCP"></span></div>
+        <div class="card-head"><h3>Complaints</h3></div>
         <div class="card-sub" id="subCP">Oldest open</div>
         <div id="rowsCP"></div>
         <div class="pager" id="pagerCP" hidden>
@@ -330,16 +463,6 @@
   </section>
 
   <section class="screen" id="screen-history" hidden>
-    <div class="toolbar" id="dayPick" hidden>
-      <span class="lbl" id="dayLbl">Day</span>
-      <div class="daypick-wrap">
-        <button type="button" class="daypick" id="dayBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dayLbl dayLabel">
-          <span id="dayLabel"></span>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="daymenu" id="dayMenu" role="listbox" hidden></div>
-      </div>
-    </div>
     <div id="historyBody"><div class="card empty">Loading…</div></div>
     <div class="err" id="err4"></div>
   </section>
@@ -383,15 +506,22 @@
     box.append(el('div', 'kpi-l', label), n);
     return box;
   }
-  function bar(pct, status, markAt) {
-    var b = el('div', 'bar' + (hasStatus(status) ? ' ' + status : ''));
-    var f = el('span');
-    f.style.width = Math.max(0, Math.min(100, pct)) + '%';
-    b.appendChild(f);
-    if (markAt != null && markAt > 0 && markAt < 100) {
-      var mk = el('span', 'mark'); mk.style.left = markAt + '%'; b.appendChild(mk);
-    }
-    return b;
+  // Red count pill in the side menu, hidden when 0
+  function setBadge(id, n) {
+    var b = document.getElementById(id);
+    n = Number(n) || 0;
+    b.textContent = n > 999 ? '999+' : String(n);
+    b.hidden = n === 0;
+  }
+  // Ring: circle filled to pct (0-100) in the status colour, text in the middle
+  function ring(pct, status, centre, small) {
+    var r = el('div', 'ring' + (hasStatus(status) ? ' ' + status : ''));
+    r.style.setProperty('--p', Math.max(0, Math.min(100, Number(pct) || 0)));
+    var inner = el('div', 'ring-in');
+    inner.appendChild(el('span', 'ring-n', centre));
+    if (small) inner.appendChild(el('small', null, small));
+    r.appendChild(inner);
+    return r;
   }
   // Measure row: label left, number and status pill right
   function measureRow(label, num, status) {
@@ -434,30 +564,79 @@
     var cg = document.getElementById('callers');
     cg.textContent = '';
     if (!callers.length) cg.appendChild(el('div', 'card empty', 'No callers set up yet.'));
+    // Caller card: ring of calls today against target, name, calls to go, calls this week
     callers.forEach(function (r) {
-      var c = el('div', 'card');
-      c.appendChild(cardHead(r.person, hasStatus(r.status) ? chip(r.status) : null, 'caller-name'));
-      var big = el('div', 'big', fmt(r.calls));
-      big.appendChild(el('small', null, ' / ' + fmt(r.goal)));
-      var sub = el('div', 'sub', 'This week ');
-      sub.appendChild(el('b', null, typeof r.weekTotal === 'number' ? fmt(r.weekTotal) : '—'));
-      c.append(big, bar(r.calls / r.goal * 100, r.status), sub);
+      var c = el('div', 'card ring-row');
+      var left = r.goal - r.calls;
+      var say = r.status === 'OFF' ? 'No target today'
+        : left <= 0 ? 'On target' : fmt(left) + (left === 1 ? ' call to go' : ' calls to go');
+      var t = el('div', 'ring-t');
+      t.appendChild(el('b', 'caller-name', r.person));
+      t.appendChild(el('div', 'say' + (hasStatus(r.status) ? ' ' + r.status : ''), say));
+      var wk = el('div', null, 'This week ');
+      wk.appendChild(el('b', null, typeof r.weekTotal === 'number' ? fmt(r.weekTotal) : '—'));
+      t.appendChild(wk);
+      c.append(ring(r.calls / r.goal * 100, r.status, fmt(r.calls), 'of ' + fmt(r.goal)), t);
       cg.appendChild(c);
     });
 
+    // Team cards: Michael and Charm go on Property, everyone else (Joseph) on Lettings
+    var PROPERTY_PEOPLE = ['Michael', 'Charm'];
     var groups = {}, order = [];
     team.forEach(function (r) {
       if (!groups[r.person]) { groups[r.person] = []; order.push(r.person); }
       groups[r.person].push(r);
     });
-    var tg = document.getElementById('team');
-    tg.textContent = '';
+    var tj = document.getElementById('teamJ'), tmc = document.getElementById('teamMC');
+    tj.textContent = ''; tmc.textContent = '';
     order.forEach(function (name) {
+      if (PROPERTY_PEOPLE.indexOf(name) >= 0) { tmc.appendChild(propertyPersonCard(name, groups[name])); return; }
       var c = el('div', 'card');
       c.appendChild(cardHead(name));
       groups[name].forEach(function (r) { c.appendChild(measureRow(r.measure, r.week, r.status)); });
-      tg.appendChild(c);
+      tj.appendChild(c);
     });
+    if (!tj.children.length) tj.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
+    if (!tmc.children.length) tmc.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
+    DATA.people = data;
+    renderOverview();
+  }
+  // Property team card: avatar, name and role; ring for jobs actioned within 2 hrs on the left,
+  // the other rows on the right (number 0 green, otherwise red)
+  var ROLES = { Michael: 'Council and landlord jobs', Charm: 'ULM maintenance jobs' };
+  var ACTIONED = 'Jobs actioned within 2 hrs (this week)';
+  function propertyPersonCard(name, rows) {
+    var c = el('div', 'card');
+    var head = el('div', 'person-head');
+    var av = el('span', 'avatar', name.trim().charAt(0).toUpperCase());
+    av.style.background = 'hsl(' + hue(name) + ' 45% 70%)';
+    var who = el('div');
+    who.appendChild(el('b', null, name));
+    if (ROLES[name]) who.appendChild(el('small', null, ROLES[name]));
+    head.append(av, who);
+    c.appendChild(head);
+
+    var body = el('div', 'person-body');
+    var act = rows.filter(function (r) { return r.measure === ACTIONED; })[0];
+    if (act) {
+      // week is "80% (4 of 5)" or "No jobs yet"
+      var pct = parseInt(act.week, 10), of = /\((.+)\)/.exec(act.week);
+      var left = el('div');
+      left.appendChild(ring(isNaN(pct) ? 0 : pct, act.status, isNaN(pct) ? '—' : pct + '%', 'target ' + (act.target || '95%')));
+      left.appendChild(el('div', 'ring-cap', of ? of[1] + ' jobs within 2 hrs' : isNaN(pct) ? act.week : ''));
+      body.appendChild(left);
+    }
+    var list = el('div', 'person-rows');
+    rows.forEach(function (r) {
+      if (r === act) return;
+      var n = parseInt(r.week, 10), row = el('div', 'row');
+      var cls = isNaN(n) ? '' : n === 0 ? ' GREEN' : ' RED';   // "No jobs assigned" stays plain
+      row.append(el('div', 'row-l', r.measure), el('div', 'num' + cls, r.week));
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+    c.appendChild(body);
+    return c;
   }
   function render2(data) {
     document.getElementById('err2').textContent = '';
@@ -467,21 +646,21 @@
     var body = document.getElementById('rows2');
     body.textContent = '';
     var measures = data.measures || [];
-    if (!measures.length) body.appendChild(el('div', 'card empty', 'No company measures set up yet.'));
+    if (!measures.length) body.appendChild(el('div', 'empty', 'No company measures set up yet.'));
+    // Each measure: ring filled to the %, title, target and this week next to it
     measures.forEach(function (m) {
-      var c = el('div', 'card');
-      c.appendChild(cardHead(m.measure, hasStatus(m.status) ? chip(m.status) : null));
-      c.appendChild(el('div', 'pct' + (hasStatus(m.status) ? ' ' + m.status : ''), m.pct == null ? '—' : m.pct + '%'));
-      var target = parseFloat(m.target);
-      c.appendChild(bar(m.pct || 0, m.status, isNaN(target) ? null : target));
-      var l2 = el('div', 'line2');
-      var t = el('span', null, 'Target '); t.appendChild(el('b', null, m.target || '—'));
-      var w = el('span', null, 'This week '); w.appendChild(el('b', null, m.week));
-      l2.append(t, w);
-      c.appendChild(l2);
-      if (m.note) c.appendChild(el('div', 'note', m.note));
-      body.appendChild(c);
+      var r = el('div', 'ring-row');
+      if (m.note) r.title = m.note;
+      var t = el('div', 'ring-t');
+      t.appendChild(el('b', null, m.measure));
+      var tg = el('div', null, 'Target '); tg.appendChild(el('b', null, m.target || '—'));
+      var wk = el('div', null, 'This week '); wk.appendChild(el('b', null, m.week));
+      t.append(tg, wk);
+      r.append(ring(m.pct, m.status, m.pct == null ? '—' : m.pct + '%'), t);
+      body.appendChild(r);
     });
+    DATA.company = data;
+    renderOverview();
   }
   function renderProperty(data) {
     document.getElementById('err5').textContent = '';
@@ -490,13 +669,17 @@
     function fill(id, rows) {
       var body = document.getElementById(id);
       body.textContent = '';
-      rows.forEach(function (r) { body.appendChild(measureRow(r[0], String(r[1]), r[3])); });
+      // Label left, number right in its status colour (no pill)
+      rows.forEach(function (r) {
+        var row = el('div', 'row');
+        row.append(el('div', 'row-l', r[0]), el('div', 'num' + (hasStatus(r[3]) ? ' ' + r[3] : ''), String(r[1])));
+        body.appendChild(row);
+      });
     }
     var m = data.maintenance || {};
     fill('rowsM', [
       ['Open jobs', m.total || 0, '', ''],
       ['Over 7 days', m.over7 || 0, '0', m.over7Status],
-      ['Overdue', m.overdue || 0, '0', m.overdueStatus],
       ['Overdue contractor jobs', m.contractorOverdue || 0, '0', m.contractorOverdueStatus],
       ['Unassigned', m.unassigned || 0, '0', m.unassignedStatus],
       ['Opened this week', m.openedThisWeek || 0, '', ''],
@@ -509,23 +692,40 @@
     var msBody = document.getElementById('rowsMS');
     msBody.textContent = '';
     if (!mst.length) msBody.appendChild(el('div', 'empty ok-empty', 'No open jobs'));
-    mst.forEach(function (s) {
-      var r = el('div', 'stage');
-      r.append(el('div', 'row-l', s.stage), bar(s.count / maxStage * 100), el('div', 'num', String(s.count)));
-      msBody.appendChild(r);
-    });
+    else {
+      // One arrow per stage: count big, name under it. The biggest stage(s) amber, the rest dark green.
+      var row = el('div', 'chevrons');
+      mst.forEach(function (s) {
+        var ch = el('div', 'chev' + (s.count === maxStage ? ' top' : ''));
+        ch.title = s.stage + ': ' + s.count;
+        ch.append(el('b', null, fmt(s.count)), el('span', null, s.stage));
+        row.appendChild(ch);
+      });
+      msBody.appendChild(row);
+    }
 
+    // Compliance: one bar split by count, red (overdue), amber (due 14 days), grey (due 30 days)
     var c = data.compliance || {}, d = data.deposits || {};
-    fill('rowsC', [
-      ['Overdue or missing', c.overdue || 0, '0', c.overdueStatus],
-      ['Due in 14 days', c.due14 || 0, '', ''],
-      ['Due in 30 days', c.due30 || 0, '', '']
-    ]);
+    var cBody = document.getElementById('rowsC');
+    cBody.textContent = '';
+    var parts = [[c.overdue || 0, 'var(--red)', 'overdue or missing'],
+                 [c.due14 || 0, 'var(--amber)', 'due in 14 days'],
+                 [c.due30 || 0, 'var(--off)', 'due in 30 days']];
+    var cTotal = parts.reduce(function (a, p) { return a + p[0]; }, 0);
+    var split = el('div', 'split'), legend = el('div', 'legend');
+    parts.forEach(function (p) {
+      if (cTotal && p[0]) {
+        var seg = el('span'); seg.style.flex = String(p[0]); seg.style.background = p[1];
+        split.appendChild(seg);
+      }
+      var item = el('span'), dot = el('i');
+      dot.style.background = p[1];
+      item.append(dot, el('b', null, fmt(p[0])), ' ' + p[2]);
+      legend.appendChild(item);
+    });
+    cBody.append(split, legend);
 
     var cp = data.complaints || {};
-    var cpSum = document.getElementById('summaryCP');
-    cpSum.textContent = '';
-    if (hasStatus(cp.status)) cpSum.appendChild(chip(cp.status));
     document.getElementById('subCP').textContent = (cp.open || 0) + ' open, oldest first';
     complaintsPager.set(cp.items || []);
 
@@ -538,10 +738,28 @@
       kp.appendChild(kpi(k[0], String(k[1] || 0), null, k[2]));
     });
 
-    var drows = (d.stages || []).map(function (s) { return [s.stage, s.count, '', '']; });
-    drows.push(['Return overdue', d.overdueReturns || 0, '0', d.overdueStatus]);
-    drows.push(['Total in progress', d.total || 0, '', '']);
-    fill('rowsD', drows);
+    // Deposits: a row per stage, bar width = count / biggest count, biggest amber; totals underneath
+    var dBody = document.getElementById('rowsD');
+    dBody.textContent = '';
+    var dst = d.stages || [];
+    var maxDep = dst.reduce(function (a, s) { return Math.max(a, s.count); }, 0);
+    var depRows = el('div', 'deprows');
+    dst.forEach(function (s) {
+      var x = el('div', 'deprow' + (maxDep > 0 && s.count === maxDep ? ' top' : ''));
+      var b = el('div', 'dbar'), f = el('span');
+      f.style.width = (maxDep ? s.count / maxDep * 100 : 0) + '%';
+      b.appendChild(f);
+      x.append(el('div', 'row-l', s.stage), b, el('div', 'num', fmt(s.count)));
+      depRows.appendChild(x);
+    });
+    var foot = el('div', 'foot', 'Total in progress ');
+    foot.appendChild(el('b', null, fmt(d.total || 0)));
+    foot.append(' · Return overdue ');
+    foot.appendChild(el('b', 'num' + (hasStatus(d.overdueStatus) ? ' ' + d.overdueStatus : ''), fmt(d.overdueReturns || 0)));
+    dBody.append(depRows, foot);
+    DATA.property = data;
+    setBadge('badgeProperty', m.overdue);
+    renderOverview();
   }
   function render3(data) {
     document.getElementById('err3').textContent = '';
@@ -572,6 +790,155 @@
     mgmtPager.set(mgmt);
     cohoPager.set(cohoMsgs);
     cohoMaintPager.set(cohoMaint);
+    DATA.inbox = data;
+    setBadge('badgeInbox', lettings.length + mgmt.length + cohoMsgs.length + cohoMaint.length);
+    fitInbox();
+    renderOverview();
+  }
+
+  // Overview: built from the data the other pages already load. Redrawn each time any of it arrives.
+  var DATA = { people: null, company: null, property: null, inbox: null };
+  var RANK = { RED: 0, AMBER: 1 };
+  function plural(n, one, many) { return fmt(n) + ' ' + (n === 1 ? one : many); }
+  function inboxStatus(list) {
+    if (!list.length) return 'GREEN';
+    return list.some(function (m) { return Number(m.hours) >= 24; }) ? 'RED' : 'AMBER';
+  }
+  function inboxLists() {
+    var d = DATA.inbox || {}, items = d.items || [], emails = d.emails || [];
+    return [
+      ['lettings email', emails.filter(function (m) { return m.inbox === 'Lettings'; })],
+      ['management email', emails.filter(function (m) { return m.inbox !== 'Lettings'; })],
+      ['Coho message', items.filter(function (m) { return m.type === 'Message'; })],
+      ['Coho maintenance message', items.filter(function (m) { return m.type === 'Maintenance'; })]
+    ];
+  }
+  // One sentence per team measure. Emails waiting are left out: the Inbox items cover them.
+  function teamSentence(r) {
+    var n = parseInt(r.week, 10);
+    switch (r.measure) {
+      case 'Open lettings tasks': return r.person + ' has ' + plural(n, 'open lettings task', 'open lettings tasks');
+      case 'Jobs open over 7 days': return r.person + ' has ' + plural(n, 'job', 'jobs') + ' open over 7 days';
+      case 'Overdue jobs': return r.person + ' has ' + plural(n, 'overdue job', 'overdue jobs');
+      case 'Jobs actioned within 2 hrs (this week)': return r.person + ' actioned ' + n + '% of jobs within 2 hrs this week';
+    }
+    return r.person + ': ' + r.measure + ' ' + r.week;
+  }
+  // Callers' calls alerts only count from 14:00 UK time (Europe/London) on weekdays
+  function callAlertsOn() {
+    var parts = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    return parts.weekday !== 'Sat' && parts.weekday !== 'Sun' && Number(parts.hour) >= 14;
+  }
+  function attentionItems() {
+    var out = [];
+    function add(status, text, section, hash) {
+      if (status in RANK) out.push({ status: status, text: text, section: section, hash: hash, i: out.length });
+    }
+    var rows = DATA.people ? DATA.people.rows || [] : [];
+    var callAlerts = callAlertsOn();
+    rows.forEach(function (r) {
+      if (r.kind !== 'count' && typeof r.calls === 'number' && r.goal > 0) {
+        if (callAlerts) add(r.status, r.person + ' needs ' + plural(r.goal - r.calls, 'more call', 'more calls') + ' today', 'Lettings', 'lettings/callers');
+      } else if (!/emails waiting/i.test(r.measure)) {
+        var prop = r.person === 'Michael' || r.person === 'Charm';
+        add(r.status, teamSentence(r), prop ? 'Property' : 'Lettings', prop ? 'property/team' : 'lettings/joseph');
+      }
+    });
+    if (DATA.property) {
+      var m = DATA.property.maintenance || {}, c = DATA.property.compliance || {};
+      var d = DATA.property.deposits || {}, cp = DATA.property.complaints || {};
+      var P = 'property/maintenance';
+      add(m.overdueStatus, plural(m.overdue || 0, 'maintenance job is', 'maintenance jobs are') + ' overdue', 'Property', P);
+      add(m.contractorOverdueStatus, plural(m.contractorOverdue || 0, 'contractor job is', 'contractor jobs are') + ' overdue', 'Property', P);
+      add(m.unassignedStatus, plural(m.unassigned || 0, 'maintenance job is', 'maintenance jobs are') + ' unassigned', 'Property', P);
+      add(cp.status, plural(cp.open || 0, 'complaint is', 'complaints are') + ' open', 'Property', P);
+      add(c.overdueStatus, plural(c.overdue || 0, 'compliance item is', 'compliance items are') + ' overdue or missing', 'Property', P);
+      add(d.overdueStatus, plural(d.overdueReturns || 0, 'deposit return is', 'deposit returns are') + ' overdue', 'Property', P);
+    }
+    if (DATA.inbox) {
+      inboxLists().forEach(function (l) {
+        var list = l[1], late = list.filter(function (x) { return Number(x.hours) >= 24; }).length;
+        add(inboxStatus(list), plural(list.length, l[0], l[0] + 's') + ' waiting' + (late ? ', ' + fmt(late) + ' over 24 hrs' : ''), 'Inbox', 'inbox');
+      });
+    }
+    // Red first, then Amber; same colour keeps Lettings, Property, Inbox order
+    out.sort(function (a, b) { return RANK[a.status] - RANK[b.status] || a.i - b.i; });
+    return out.slice(0, 6);
+  }
+  // Small section card: 3 rows (label left, number right in its status colour) and "Open ›"
+  function sectionCard(title, hash, rows) {
+    var c = el('div', 'card');
+    var open = el('button', 'open-link', 'Open ›');
+    open.type = 'button';
+    open.addEventListener('click', function () { setHash(hash); });
+    c.appendChild(cardHead(title, open));
+    rows.forEach(function (r) {
+      var row = el('div', 'row');
+      row.append(el('div', 'row-l', r[0]), el('div', 'num' + (hasStatus(r[2]) ? ' ' + r[2] : ''), r[1]));
+      c.appendChild(row);
+    });
+    return c;
+  }
+  function renderOverview() {
+    var att = document.getElementById('attention');
+    att.textContent = '';
+    if (!DATA.people && !DATA.property && !DATA.inbox) {
+      att.appendChild(el('div', 'empty', 'Loading…'));
+    } else {
+      var items = attentionItems();
+      if (!items.length) att.appendChild(el('div', 'empty ok-empty', 'Nothing needs attention'));
+      items.forEach(function (x) {
+        var b = el('button', 'att ' + x.status);
+        b.type = 'button';
+        b.append(el('span', 'att-dot'), el('span', 'att-t', x.text), el('span', 'att-s', x.section));
+        b.addEventListener('click', function () { setHash(x.hash); });
+        att.appendChild(b);
+      });
+    }
+
+    var NA = '—';
+    // Lettings: team calls today (Green at target, Amber at 70%), Joseph's tasks and emails
+    var rows = DATA.people ? DATA.people.rows || [] : [];
+    var callers = rows.filter(function (r) { return r.kind !== 'count' && typeof r.calls === 'number' && r.goal > 0; });
+    var calls = 0, goal = 0, off = false;
+    callers.forEach(function (r) { calls += r.calls; goal += r.goal; if (r.status === 'OFF') off = true; });
+    var callSt = !goal ? '' : off ? 'OFF' : calls >= goal ? 'GREEN' : calls >= 0.7 * goal ? 'AMBER' : 'RED';
+    function team(measure) {
+      var r = rows.filter(function (x) { return x.person === 'Joseph' && x.measure === measure; })[0];
+      return r ? [String(parseInt(r.week, 10)), r.status] : [NA, ''];
+    }
+    var tasks = team('Open lettings tasks'), lemails = team('Lettings emails waiting for a reply');
+
+    var p = DATA.property || {}, m = p.maintenance || {}, cp = p.complaints || {}, c = p.compliance || {};
+    function pn(v) { return DATA.property ? fmt(v || 0) : NA; }
+
+    var lists = inboxLists(), all = [];
+    lists.forEach(function (l) { all = all.concat(l[1]); });
+    var late = all.filter(function (x) { return Number(x.hours) >= 24; }).length;
+    var oldest = all.reduce(function (a, x) { return !a || Number(x.hours) > Number(a.hours) ? x : a; }, null);
+    var hasInbox = !!DATA.inbox;
+
+    var cards = document.getElementById('overCards');
+    cards.textContent = '';
+    cards.append(
+      sectionCard('Lettings', 'lettings', [
+        ['Calls today', DATA.people ? fmt(calls) + ' / ' + fmt(goal) : NA, callSt],
+        ['Open lettings tasks', tasks[0], tasks[1]],
+        ['Lettings emails waiting', lemails[0], lemails[1]]
+      ]),
+      sectionCard('Property', 'property/maintenance', [
+        ['Overdue jobs', pn(m.overdue), m.overdueStatus],
+        ['Open complaints', pn(cp.open), cp.status],
+        ['Compliance overdue or missing', pn(c.overdue), c.overdueStatus]
+      ]),
+      sectionCard('Inbox', 'inbox', [
+        ['Waiting for a reply', hasInbox ? fmt(all.length) : NA, hasInbox ? inboxStatus(all) : ''],
+        ['Waiting over 24 hrs', hasInbox ? fmt(late) : NA, hasInbox ? (late ? 'RED' : 'GREEN') : ''],
+        ['Oldest waiting', hasInbox ? (oldest ? oldest.waiting : NA) : NA, oldest && Number(oldest.hours) >= 24 ? 'RED' : '']
+      ])
+    );
   }
 
   // Inbox paging: 5 rows a page, auto-advance every 15s,
@@ -591,21 +958,30 @@
       var slice = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
       // Keep the pager's space even with one page, so the layout never jumps.
       var pager = document.getElementById('pager' + id);
-      pager.hidden = false;
-      pager.style.visibility = pageCount() < 2 ? 'hidden' : 'visible';
+      // padSingle false: a single page shows just its rows, no pager and no empty space.
+      if (opts.padSingle === false) pager.hidden = pageCount() < 2;
+      else { pager.hidden = false; pager.style.visibility = pageCount() < 2 ? 'hidden' : 'visible'; }
       document.getElementById('page' + id).textContent = (page + 1) + ' of ' + pageCount();
       if (!slice.length) body.appendChild(opts.empty ? opts.empty() : el('div', 'item empty-item', emptyText));
       slice.forEach(function (m) { body.appendChild(renderRow(m)); });
       // Pad with blank rows so the card is always PAGE_SIZE rows tall.
       if (opts.padSingle !== false || pageCount() > 1)
-        for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++) body.appendChild(el('div', filler));
+        for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++)
+          body.appendChild(opts.fillerRow ? opts.fillerRow() : el('div', filler));
     }
     function go(delta) { page = (page + delta + pageCount()) % pageCount(); draw(); }
     document.getElementById('prev' + id).addEventListener('click', function () { pausedUntil = Date.now() + 60000; go(-1); });
     document.getElementById('next' + id).addEventListener('click', function () { pausedUntil = Date.now() + 60000; go(1); });
     if (opts.auto !== false)
       setInterval(function () { if (Date.now() >= pausedUntil && pageCount() > 1) go(1); }, 15 * 1000);
-    return { set: function (list) { items = list; if (page >= pageCount()) page = 0; draw(); } };
+    return {
+      set: function (list) { items = list; if (page >= pageCount()) page = 0; draw(); },
+      // Change rows a page (Inbox works this out from the box height)
+      setSize: function (n) {
+        if (n === PAGE_SIZE) return;
+        PAGE_SIZE = n; if (page >= pageCount()) page = 0; draw();
+      }
+    };
   }
 
   // One inbox row: bold first line, smaller second line (both cut with "…"), age on the right
@@ -616,7 +992,9 @@
     if (unread) b.appendChild(el('span', 'tag', 'Unread'));
     b.append(second || '');
     t.append(a, b);
-    r.append(t, el('div', 'age', m.waiting));
+    // Age: hours grey, 1-2 days amber, 3+ days red
+    var h = Number(m.hours) || 0;
+    r.append(t, el('div', 'age-t' + (h >= 72 ? ' RED' : h >= 24 ? ' AMBER' : ''), m.waiting));
     return r;
   }
   function cohoRow(m) {
@@ -627,10 +1005,46 @@
     return itemRow(m.from, m.subject, m, m.unread);
   }
   var NOTHING = 'Nothing waiting';
-  var cohoPager = makePager('3', NOTHING, cohoRow);
-  var cohoMaintPager = makePager('K', NOTHING, cohoRow);
-  var emailPager = makePager('E', NOTHING, emailRow);
-  var mgmtPager = makePager('G', NOTHING, emailRow);
+  // Blank row the same height as a real one (keeps a paged box the same height on every page)
+  function inboxFiller() {
+    var r = itemRow(' ', ' ', { waiting: ' ' });
+    r.classList.add('filler');
+    return r;
+  }
+  // Phone: 5 a page; a box with fewer gets shorter. Laptop: fitInbox() sets the number from the box height.
+  var INBOX_OPTS = { size: 5, padSingle: false, fillerRow: inboxFiller };
+  var cohoPager = makePager('3', NOTHING, cohoRow, INBOX_OPTS);
+  var cohoMaintPager = makePager('K', NOTHING, cohoRow, INBOX_OPTS);
+  var emailPager = makePager('E', NOTHING, emailRow, INBOX_OPTS);
+  var mgmtPager = makePager('G', NOTHING, emailRow, INBOX_OPTS);
+  var INBOX_PAGERS = [emailPager, mgmtPager, cohoPager, cohoMaintPager];
+
+  // Laptop (over 760px, 2 columns): the 4 boxes fill the screen under the title, 2 rows of half
+  // the remaining height each, and every box pages by how many rows fit in it (same for all 4).
+  var MAIN_PAD_BOTTOM = 24, PAGER_H = 49;   // .main bottom padding (body.inbox-fit); pager = 12 padding + 36 button + 1 line
+  function fitInbox() {
+    var grid = document.getElementById('inboxGrid');
+    var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    var on = !document.getElementById('screen-inbox').hidden && window.innerWidth > 760 && cols === 2;
+    grid.classList.toggle('fit', on);
+    document.body.classList.toggle('inbox-fit', on);
+    if (!on) { INBOX_PAGERS.forEach(function (p) { p.setSize(5); }); return; }
+    var top = grid.getBoundingClientRect().top + window.scrollY;
+    grid.style.setProperty('--inbox-off', (top + MAIN_PAD_BOTTOM) + 'px');
+
+    var card = grid.querySelector('.inbox-card'), head = card.querySelector('.card-head');
+    var body = card.querySelector('[id^="rows"]');
+    var probe = itemRow('X', 'X', { waiting: 'X' });
+    body.appendChild(probe);
+    var rowH = probe.offsetHeight;
+    body.removeChild(probe);
+    var cs = getComputedStyle(card);
+    var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      - head.offsetHeight - parseFloat(getComputedStyle(head).marginBottom) - PAGER_H;
+    var n = Math.max(1, Math.floor(avail / Math.max(rowH, 1)));
+    INBOX_PAGERS.forEach(function (p) { p.setSize(n); });
+  }
+  window.addEventListener('resize', function () { requestAnimationFrame(fitInbox); });
 
   // Complaints (Property tab): 8 a page, oldest first, no auto-advance. Each row opens its ClickUp task.
   function complaintRow(x) {
@@ -639,7 +1053,9 @@
     if (x.url) { r.href = x.url; r.target = '_blank'; r.rel = 'noopener'; }
     var l = el('div', 'row-l', name);
     l.title = name + (x.list ? ' (' + x.list + ')' : '');
-    r.append(l, el('div', 'age-red', x.daysOpen + (x.daysOpen === 1 ? ' day' : ' days')));
+    // Age: over 30 days red, over 7 days amber, otherwise grey
+    var st = x.daysOpen > 30 ? ' RED' : x.daysOpen > 7 ? ' AMBER' : '';
+    r.append(l, el('div', 'age-t' + st, x.daysOpen + (x.daysOpen === 1 ? ' day' : ' days')));
     return r;
   }
   var complaintsPager = makePager('CP', '', complaintRow, {
@@ -649,33 +1065,73 @@
 
   // Tabs. The web app runs in an iframe, so the hash lives on the top page:
   // read it with google.script.url and set it with google.script.history.
-  var TABS = ['people', 'company', 'inbox', 'property'];      // the #rotate cycle
-  var ALL_TABS = TABS.concat(['history']);        // history only opens when clicked
-  var PAGE_INFO = {
-    people: ['People', 'Calls today against target, plus the lettings and property team'],
-    company: ['Company', 'Whole-team measures for the week'],
-    inbox: ['Inbox', 'Emails and Coho messages still waiting for a reply'],
-    property: ['Property', 'Maintenance, complaints, compliance and deposits'],
-    history: ['History', 'The daily report saved every weekday evening'],
+  // Sections are the side menu. Lettings and Property have page tabs under the title.
+  // Each tab: [key, label, screen id, which "Updated" time it shows].
+  // The hash is "#section" or "#section/tab", e.g. #property/maintenance.
+  var SECTIONS = {
+    overview: { title: 'Overview', desc: 'What needs attention today, company measures and each section at a glance', screen: 'company', meta: 'company' },
+    lettings: { title: 'Lettings', desc: 'Calls today against target, plus referencing and adverts', tabs: [
+      ['callers', 'Callers', 'callers', 'people'],
+      ['joseph', 'Referencing and adverts', 'joseph', 'people']] },
+    property: { title: 'Property', desc: 'The property team, maintenance, complaints, compliance and deposits', tabs: [
+      ['team', 'Property team', 'propteam', 'people'],
+      ['maintenance', 'Maintenance and compliance', 'property', 'property']] },
+    inbox: { title: 'Inbox', desc: 'Emails and Coho messages still waiting for a reply', screen: 'inbox', meta: 'inbox' },
+    history: { title: 'History', desc: 'The daily report saved every weekday evening', tabs: [
+      ['lettings', 'Lettings', 'history', 'people'],
+      ['property', 'Property', 'history', 'people'],
+      ['company', 'Company', 'history', 'people'],
+      ['inbox', 'Inbox', 'history', 'people']] }
   };
-  var rotateTimer = null;
-  function show(tab) {
-    ALL_TABS.forEach(function (t) {
-      document.getElementById('screen-' + t).hidden = t !== tab;
+  var SCREENS = ['company', 'callers', 'joseph', 'propteam', 'property', 'inbox', 'history'];
+  var PEOPLE_SCREENS = ['callers', 'joseph', 'propteam'];   // fed by the People data
+  var ROTATE = ['overview', 'lettings/callers', 'lettings/joseph', 'property/team', 'property/maintenance', 'inbox'];
+  var OLD_HASH = { people: 'lettings', company: 'overview' };   // old links still work
+  var currentTab = { lettings: 'callers', property: 'team', history: 'lettings' };   // remembered per section
+  var rotateTimer = null, lastSection = null;
+  function show(section, tabKey) {
+    var s = SECTIONS[section], screen = s.screen, meta = s.meta;
+    var bar = document.getElementById('subtabs');
+    bar.textContent = '';
+    document.getElementById('tabrow').hidden = !s.tabs;
+    document.getElementById('tabExtra').hidden = section !== 'history';
+    if (s.tabs) {
+      var keys = s.tabs.map(function (t) { return t[0]; });
+      if (keys.indexOf(tabKey) < 0) tabKey = currentTab[section];
+      currentTab[section] = tabKey;
+      s.tabs.forEach(function (t) {
+        var on = t[0] === tabKey;
+        var b = el('button', 'subtab' + (on ? ' on' : ''), t[1]);
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(on));
+        b.addEventListener('click', function () { setHash(section + '/' + t[0]); });
+        bar.appendChild(b);
+        if (on) { screen = t[2]; meta = t[3]; }
+      });
+    }
+    SCREENS.forEach(function (id) {
+      document.getElementById('screen-' + id).hidden = id !== screen;
     });
+    document.getElementById('err').hidden = PEOPLE_SCREENS.indexOf(screen) < 0;
     document.querySelectorAll('.tab').forEach(function (b) {
-      var on = b.getAttribute('data-tab') === tab;
+      var on = b.getAttribute('data-tab') === section;
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    document.getElementById('pageTitle').textContent = PAGE_INFO[tab][0];
-    document.getElementById('pageDesc').textContent = PAGE_INFO[tab][1];
-    // The menu shows the "Updated" time of the section on screen (History shows People's)
-    var metaFor = tab === 'history' ? 'people' : tab;
+    document.getElementById('pageTitle').textContent = s.title;
+    document.getElementById('pageDesc').textContent = s.desc;
+    // The menu shows the "Updated" time of the data on screen (History shows People's)
     document.querySelectorAll('.meta[data-for]').forEach(function (m) {
-      m.hidden = m.getAttribute('data-for') !== metaFor;
+      m.hidden = m.getAttribute('data-for') !== meta;
     });
-    if (tab === 'history') loadHistory();
+    // History: load fresh when you open it; switching its tabs just redraws the chosen day
+    if (section === 'history') {
+      if (lastSection !== 'history' || !histData) loadHistory();
+      else if (currentDay) drawHistoryDay(currentDay);
+    }
+    lastSection = section;
+    requestAnimationFrame(fitInbox);
   }
 
   // History tab: saved daily reports, one day at a time.
@@ -750,52 +1206,85 @@
     var b = document.getElementById('historyBody');
     b.textContent = '';
     var rows = (histData.rows || []).filter(function (r) { return r[0] === day; });
-    ['People', 'Company', 'Inbox', 'Property'].forEach(function (screen) {
-      b.appendChild(el('h2', null, screen));
+    // Saved rows are labelled People / Company / Inbox / Property. Regroup them by the new sections:
+    // Lettings = callers, then Joseph; Property = Michael, Charm, then the whole-property rows;
+    // Inbox = the inbox counts; Company = company measures.
+    var PROP_PEOPLE = ['Michael', 'Charm'];
+    var CALLS = 'Outbound calls per day';
+    function groupOf(r) {   // [section, group name, is a real person]
+      if (r[1] === 'People') return [PROP_PEOPLE.indexOf(r[2]) >= 0 ? 'Property' : 'Lettings', r[2], true];
+      if (r[1] === 'Property') return ['Property', 'Maintenance and compliance', false];
+      if (r[1] === 'Inbox') return ['Inbox', 'Inbox', false];
+      return ['Company', r[2] || 'Company', false];
+    }
+    // Only the table for the History tab on screen (Lettings, Property, Company or Inbox)
+    var HIST_TABS = { lettings: 'Lettings', property: 'Property', company: 'Company', inbox: 'Inbox' };
+    [HIST_TABS[currentTab.history] || 'Lettings'].forEach(function (section) {
       // The table scrolls inside its card on a phone, not the page.
       var card = el('div', 'card table-card'), table = el('table');
-      // Company and Inbox rows all belong to "Company", so only People shows the Person column.
-      var showPerson = screen === 'People';
-      var cols = showPerson ? ['Person', 'Measure', 'Target', 'Number', 'Status'] : ['Measure', 'Target', 'Number', 'Status'];
+      var cg = el('colgroup');
+      ['c-person', 'c-measure', 'c-target', 'c-num', 'c-status'].forEach(function (c) { cg.appendChild(el('col', c)); });
+      var cols = [['Person', ''], ['Measure', ''], ['Target', 'r'], ['Number', 'r'], ['Status', '']];
       var hr = el('tr');
-      cols.forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      cols.forEach(function (h) { hr.appendChild(el('th', h[1] || null, h[0])); });
       var thead = el('thead'); thead.appendChild(hr);
       var body = el('tbody');
-      var mine = rows.filter(function (r) { return r[1] === screen; });
-      if (!mine.length) {
+      // Group rows by person (first-seen order) so each name appears once.
+      var groups = {}, order = [], isPerson = {};
+      rows.forEach(function (r) {
+        var g = groupOf(r);
+        if (g[0] !== section) return;
+        if (!groups[g[1]]) { groups[g[1]] = []; order.push(g[1]); isPerson[g[1]] = g[2]; }
+        groups[g[1]].push(r);
+      });
+      if (!order.length) {
         var tr0 = el('tr'), td0 = el('td', 'empty', 'Nothing saved for this day.');
         td0.colSpan = cols.length; tr0.appendChild(td0); body.appendChild(tr0);
       }
-      // Group rows by person (first-seen order) so each name appears once.
-      var groups = {}, order = [];
-      mine.forEach(function (r) {
-        var k = showPerson ? r[2] : '';
-        if (!groups[k]) { groups[k] = []; order.push(k); }
-        groups[k].push(r);
-      });
+      function callsOnly(name) { return groups[name].every(function (r) { return r[3] === CALLS; }); }
+      if (section === 'Lettings') {
+        // Callers first, then anyone with other measures (Joseph); calls row first within each person
+        order = order.filter(callsOnly).concat(order.filter(function (n) { return !callsOnly(n); }));
+        order.forEach(function (n) {
+          groups[n].sort(function (a, c) { return (a[3] === CALLS ? 0 : 1) - (c[3] === CALLS ? 0 : 1); });
+        });
+      }
+      if (section === 'Property') {
+        order = order.filter(function (n) { return isPerson[n]; }).concat(order.filter(function (n) { return !isPerson[n]; }));
+      }
       order.forEach(function (name) {
         groups[name].forEach(function (r, j) {
-          var tr = el('tr', showPerson && j === 0 ? 'first' : '');
-          if (showPerson && j === 0) {
+          var tr = el('tr', j === 0 ? 'first' : '');
+          if (j === 0) {
+            // Name only on the first row; the other rows sit under it
             var p = el('td', 'person');
             p.rowSpan = groups[name].length;
-            var who = el('div', 'who');
-            var av = el('span', 'avatar', name.trim().charAt(0).toUpperCase());
-            av.style.background = 'hsl(' + hue(name) + ' 45% 70%)';
-            who.append(av, name);
-            p.appendChild(who);
+            if (isPerson[name]) {
+              var who = el('div', 'who');
+              var av = el('span', 'avatar', name.trim().charAt(0).toUpperCase());
+              av.style.background = 'hsl(' + hue(name) + ' 45% 70%)';
+              who.append(av, name);
+              p.appendChild(who);
+            } else {
+              p.appendChild(el('div', 'who-group', name));
+            }
             tr.appendChild(p);
           }
-          tr.appendChild(el('td', null, r[3]));
-          tr.appendChild(el('td', 'muted', r[4]));
-          tr.appendChild(el('td', 'num', r[5]));
+          tr.appendChild(el('td', 'measure', r[3]));
+          tr.appendChild(el('td', 'muted r', r[4]));
+          tr.appendChild(el('td', 'num r', r[5]));
           var s = el('td');
-          if (hasStatus(r[6])) s.appendChild(chip(r[6]));
+          // Inbox rows were saved without a status: 0 green, 1-3 amber, 4+ red (same rule as the others)
+          var st = r[6];
+          if (!hasStatus(st) && r[1] === 'Inbox' && r[5] !== '' && !isNaN(Number(r[5]))) {
+            var w = Number(r[5]); st = w === 0 ? 'GREEN' : w <= 3 ? 'AMBER' : 'RED';
+          }
+          if (hasStatus(st)) s.appendChild(chip(st));
           tr.appendChild(s);
           body.appendChild(tr);
         });
       });
-      table.append(thead, body);
+      table.append(cg, thead, body);
       card.appendChild(table);
       b.appendChild(card);
     });
@@ -804,12 +1293,17 @@
     hash = String(hash || '').replace(/^#/, '');
     clearInterval(rotateTimer); rotateTimer = null;
     if (hash === 'rotate') {
+      // TV: every section and every tab in turn, a minute each
       var i = 0;
-      show(TABS[0]);
-      rotateTimer = setInterval(function () { i = (i + 1) % TABS.length; show(TABS[i]); }, 60 * 1000);
+      showHash(ROTATE[0]);
+      rotateTimer = setInterval(function () { i = (i + 1) % ROTATE.length; showHash(ROTATE[i]); }, 60 * 1000);
     } else {
-      show(ALL_TABS.indexOf(hash) >= 0 ? hash : 'people');
+      showHash(hash);
     }
+  }
+  function showHash(hash) {
+    var p = hash.split('/'), section = OLD_HASH[p[0]] || p[0];
+    show(SECTIONS[section] ? section : 'overview', p[1]);
   }
   function setHash(tab) {
     try { google.script.history.push(null, null, tab); } catch (e) { location.hash = tab; }
