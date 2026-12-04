@@ -39,6 +39,18 @@
   .brand-t { min-width:0; line-height:1.2; }
   .brand-t b { display:block; font-size:15px; }
   .brand-t small { display:block; color:var(--muted); font-size:12px; }
+  /* "In progress" pill under the brand (SHOW_IN_PROGRESS): hover on a laptop, tap on a phone shows the box */
+  .wip { position:relative; display:inline-block; margin-top:7px; }
+  .wip[hidden] { display:none; }
+  .wip-pill { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border:1px solid #4A3818; border-radius:999px;
+              background:var(--amber-bg); color:var(--amber-tx); font:700 11px/1.4 Arial, sans-serif; cursor:default; }
+  .wip-pill svg { width:11px; height:11px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .wip-box { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:50; width:220px; padding:10px 12px;
+             background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.45);
+             color:var(--label); font-size:12px; font-weight:400; line-height:1.45; white-space:normal; }
+  .wip-box b { display:block; margin-bottom:4px; color:var(--text); font-size:12px; }
+  .wip.open .wip-box { display:block; }
+  @media (hover:hover) { .wip:hover .wip-box, .wip:focus-within .wip-box { display:block; } }
   .nav { display:flex; flex-direction:column; gap:4px; }
   .tab { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 12px; border:1px solid transparent; border-radius:10px;
          background:none; color:var(--label); font-size:15px; font-weight:700; text-align:left; white-space:nowrap; cursor:pointer; }
@@ -84,8 +96,12 @@
     .brand { grid-area:brand; }
     .logo { width:32px; height:32px; font-size:12px; }
     .brand-t small { display:none; }
+    .brand-t { display:flex; align-items:center; gap:8px; }
+    .wip { margin-top:0; }
+    .wip-box { width:min(260px, calc(100vw - 32px)); }
     /* On a phone the "Updated" time sits in the top bar, right of "Scoreboard" */
     .page-head .metas { position:absolute; top:19px; right:16px; max-width:calc(100% - 170px); }
+    .app.has-wip .page-head .metas { max-width:calc(100% - 255px); }
     .meta { padding:0; border:0; font-size:12px; }
     .nav { grid-area:nav; flex-direction:row; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px 2px; }
     .nav::-webkit-scrollbar { display:none; }
@@ -438,6 +454,7 @@
   .lb-award-t b { display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-award-t span { display:block; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-award-t span.on { color:var(--text); }
+  .lb-award-t span.sub { font-size:11px; color:#6B7079; margin-top:1px; }
   .lb-prize { flex:none; padding:2px 9px; border-radius:999px; background:#3A2C12; color:#FFD66B; font-size:12px; font-weight:700; }
   .lb-table { width:100%; min-width:0; table-layout:auto; }
   .lb-table th, .lb-table td { padding:6px 10px; }
@@ -638,7 +655,13 @@
   <aside class="side">
     <div class="brand">
       <span class="logo" aria-hidden="true">TUS</span>
-      <span class="brand-t"><b>Scoreboard</b><small>The Urban Space</small></span>
+      <span class="brand-t"><b>Scoreboard</b><small>The Urban Space</small>
+        <span class="wip" id="wip" hidden>
+          <button type="button" class="wip-pill" aria-describedby="wipBox" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>In progress</button>
+          <span class="wip-box" id="wipBox" role="tooltip"><b>The scoreboard is still being built.</b>Still in progress: holding deposits per agent, Top Closer, Google reviews, No show marking in GHL.</span>
+        </span>
+      </span>
     </div>
     <nav class="nav" id="tabs" aria-label="Sections">
       <button class="tab" data-tab="overview">
@@ -907,6 +930,20 @@
   </main>
 </div>
 <script>
+  // "In progress" pill under the brand. false = removed.
+  var SHOW_IN_PROGRESS = true;
+  (function () {
+    var w = document.getElementById('wip');
+    if (!SHOW_IN_PROGRESS) { w.parentNode.removeChild(w); return; }
+    w.hidden = false;
+    document.querySelector('.app').classList.add('has-wip');
+    var b = w.querySelector('.wip-pill');
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      b.setAttribute('aria-expanded', String(w.classList.toggle('open')));
+    });
+    document.addEventListener('click', function () { w.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+  })();
   const API = 'https://script.google.com/macros/s/AKfycbzbvyRnaBAtG530JH58gr-kEU711bpxL5RT7b8cNpiXIXKrPAdVUGui8wYgWIhJ-s9T/exec';
   // On failure the old numbers stay on screen; the next refresh retries.
   function fetchJson(name, onOk, onFail) {
@@ -1938,19 +1975,17 @@
 
     // Weekly awards: [icon, title, who so far, prize]
     var aw = document.getElementById('lbAwards');
-    var A = lb.activity, I = lb.improved, C = lb.closer;
-    // "Myriam & Cy", "AJ, Myriam & Cy"
-    var andList = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1]; };
+    var A = lb.activity, I = lb.improved;
     [['trophy', 'Salesperson of the Week', top.name + ' · ' + pts(top.points) + ' pts' + (done ? '' : ' so far'), '£25', true, 'most points'],
-     ['key', 'Top Closer', C ? andList(C.names) + ' · ' + fmt(C.contracts) + (C.contracts === 1 ? ' contract' : ' contracts') +
-       (C.names.length > 1 ? ' each' : '')
-       : lb.contractsLive ? 'No contracts yet' : 'Coming soon', '£10', !!C, 'most contracts signed'],
+     // Top Closer = most holding deposits: "Coming soon" until deposits are linked to callers
+     ['key', 'Top Closer', 'Coming soon', '£10', false, 'most holding deposits', 'Most holding deposits'],
      ['phone', 'Activity Champion', A ? A.name + ' · ' + fmt(A.calls) + ' calls' : '—', '£5', !!A, 'most outbound calls'],
      ['trend', 'Most Improved', I ? I.name + ' · ' + (I.up >= 0 ? '+' : '') + pts(I.up) + ' pts on ' + pts(I.avg)
        : 'From week 4', '', !!I, 'vs own 4-week average']
     ].forEach(function (x) {
       var r = el('div', 'lb-award'), tt = el('div', 'lb-award-t');
       tt.append(el('b', null, x[1]), el('span', x[4] ? 'on' : null, x[2]));
+      if (x[6]) tt.appendChild(el('span', 'sub', x[6]));
       tt.title = x[1] + ': ' + x[5] + ' · ' + x[2];
       var ib = el('span', 'lb-ico ico-' + x[0]);
       ib.appendChild(icon(x[0]));
