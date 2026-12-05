@@ -148,10 +148,59 @@
   .kpi-note { margin-top:4px; font-size:12px; color:#8A8F98; }
   .kpi-pct { margin-top:2px; font-size:15px; color:var(--muted); }
   .kpi-pct.GREEN, .kpi-pct.AMBER, .kpi-pct.RED { color:var(--s-tx); font-weight:700; }
+  .kpi-pct .kpi-pend { margin-left:6px; color:#8A8F98; font-size:12px; font-weight:400; }   /* "· 1 pending" beside the % */
   /* Lettings team: all 7 top boxes on one row on a laptop */
   @media (min-width:1101px) { #kpisPeople { grid-template-columns:repeat(7, minmax(0, 1fr)); } }
   /* "▲ 3 on last week" (green), "▼ 3" (red), "Same as last week" (grey): same weekday last week */
   .kpi-trend { margin-top:4px; font-size:12px; font-weight:700; color:var(--s-tx, var(--muted)); }
+  /* Info icon next to a Lettings team box title: hover (laptop) or tap (phone) shows what it counts and where from */
+  .kpi-l.has-tip .tip { margin-left:5px; vertical-align:-2px; }   /* right after the last word, also when the title wraps */
+  .tip { position:relative; display:inline-flex; flex:none; color:#8A8F99; cursor:help; }
+  .tip svg { display:block; }
+  .tip:hover, .tip.open { color:var(--text); }
+  .tip .pop { display:none; position:absolute; top:22px; left:-8px; z-index:40; width:240px; padding:10px 12px;
+              background:#26292E; border:1px solid #3A3E45; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.45);
+              font-size:12px; line-height:1.45; color:#C9CCD3; font-weight:400; text-align:left; white-space:normal; cursor:default; }
+  .tip .pop b { color:var(--text); }
+  .tip.right .pop { left:auto; right:-8px; }
+  @media (hover:hover) { .tip:hover .pop { display:block; } }
+  .tip.open .pop { display:block; }
+  @media (max-width:760px) { .tip .pop { position:fixed; left:16px; right:16px; top:auto; bottom:16px; width:auto; } }
+  /* "View list ›" on Holding deposits and Contracts signed: opens the list panel */
+  .kpi-list { display:block; margin-top:4px; padding:0; border:0; background:none; font:inherit; font-size:12px; font-weight:700;
+              color:var(--green-tx); cursor:pointer; text-align:left; }
+  .kpi-list:hover { text-decoration:underline; }
+  /* List panel over the page: Room | Tenant | Agent | Date. Close with X, Escape or a click outside */
+  .lp-back { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:20px;
+             background:rgba(0,0,0,.6); }
+  .lp-back[hidden] { display:none; }
+  .lp { width:min(780px, 100%); max-height:calc(100vh - 40px); display:flex; flex-direction:column; padding:14px 20px;
+        background:var(--card); border:1px solid #2E5A42; border-radius:14px; }
+  .lp-head { display:flex; align-items:center; gap:12px; padding-bottom:10px; }
+  .lp-head h3 { flex:1; min-width:0; margin:0; font-size:16px; }
+  .lp-head span { color:var(--muted); font-size:12px; }
+  .lp-x { width:30px; height:30px; flex:none; display:grid; place-items:center; padding:0; border:1px solid var(--border);
+          border-radius:50%; background:#16171A; color:var(--text); font-size:15px; line-height:1; cursor:pointer; }
+  .lp-x:hover { border-color:var(--muted); }
+  .lp-body { min-height:0; overflow:auto; }
+  .lp-row { display:grid; grid-template-columns:minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap:10px;
+            align-items:center; padding:9px 0; border-top:1px solid #24272C; font-size:13px; }
+  .lp-row > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lp-row.h { padding:6px 0; color:#8A8F99; font-size:11px; }
+  .lp-ten { color:#C9CCD3; }
+  .lp-date { color:var(--muted); }
+  .lp-ag { font-weight:700; }
+  .lp-ag.nl { font-weight:400; color:#8A8F99; }
+  .lp-ag.ip { font-weight:400; color:var(--amber-tx); }
+  .lp-none { padding:18px 0; border-top:1px solid #24272C; color:var(--muted); text-align:center; font-size:13px; }
+  .lp-foot { padding-top:8px; border-top:1px solid #24272C; color:#8A8F99; font-size:12px; }
+  @media (max-width:560px) {
+    .lp { padding:12px 14px; }
+    .lp-head { flex-wrap:wrap; row-gap:4px; }
+    .lp-head span { order:3; flex-basis:100%; }
+    .lp-row { grid-template-columns:repeat(3, minmax(0, 1fr)); row-gap:2px; }
+    .lp-row > span:first-child { grid-column:1 / -1; white-space:normal; }
+  }
 
   /* Pills show the status word */
   .pill { display:inline-flex; align-items:center; flex:none; padding:3px 10px; border-radius:999px; font-size:12px;
@@ -165,7 +214,7 @@
 
   /* Lettings team: 6 top boxes, then Callers (left, wide) and funnel + calls by day (right) */
   .g-kpi6 { grid-template-columns:repeat(auto-fit, minmax(min(165px, 100%), 1fr)); }
-  .kpi-soon { margin-top:10px; font-size:18px; font-weight:700; color:var(--off-tx); }
+  .kpi-soon { margin-top:10px; font-size:18px; font-weight:700; color:var(--amber-tx); }   /* "In progress" */
   .g-lt { grid-template-columns:minmax(0, 1.45fr) minmax(0, 1fr); margin-top:14px; align-items:start; }
   @media (max-width:1100px) { .g-lt { grid-template-columns:minmax(0, 1fr); } }
   .head-note { color:var(--muted); font-size:12px; text-align:right; }
@@ -203,6 +252,17 @@
   .f-l b { color:var(--green-tx); }
   .f-l b.f-amber { color:var(--amber-tx); }
   .f-l b.f-red { color:var(--red-tx); }
+  /* Conversion rates under the funnel: 4 small stats (coaching only, no status colours) */
+  .conv { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
+  .conv > div { min-width:0; padding:0 8px; border-left:1px solid var(--line); }
+  .conv > div:first-child { padding-left:0; border-left:0; }
+  .conv span { display:block; color:var(--muted); font-size:11px; line-height:1.25; }
+  .conv b { display:block; margin-top:1px; font-size:17px; line-height:1.2; }
+  .conv small { display:block; color:#8A8F98; font-size:11px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:560px) {
+    .conv { grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:10px; }
+    .conv > div:nth-child(3) { padding-left:0; border-left:0; }
+  }
   /* Team calls by day: one bar per weekday, dashed line at the team target */
   .byday { position:relative; display:flex; align-items:flex-end; gap:12px; height:170px; padding:18px 0 0;
            border-bottom:1px solid var(--line); }
@@ -259,6 +319,17 @@
   .g-lt.fit .stack > .card:last-child { flex:1; display:flex; flex-direction:column; min-height:0; }
   .g-lt.fit #callsByDay { flex:1; display:flex; flex-direction:column; min-height:0; }
   .g-lt.fit .byday { flex:1; height:auto; min-height:110px; }
+  /* Shorter laptop screens (up to 950px high): slimmer funnel, compact conversion row and a shorter calls chart,
+     so the conversion rates fit without pushing Team calls by day off the screen */
+  @media (min-width:761px) and (max-height:950px) {
+    .g-lt.fit .f-bar { height:24px; font-size:14px; border-radius:6px; }
+    .g-lt.fit .f-l { margin:1px 0 2px; font-size:11px; }
+    .g-lt.fit .conv { margin-top:4px; padding-top:5px; }
+    .g-lt.fit .conv span { font-size:10.5px; }
+    .g-lt.fit .conv b { margin-top:0; font-size:15px; line-height:1.15; }
+    .g-lt.fit .card-note { margin-top:4px; }
+    .g-lt.fit .byday { min-height:72px; }
+  }
 
   /* Referencing and adverts: Joseph card (ring = empty rooms advertised, target 100%) and the pipeline side by side */
   /* Joseph: name and role, then his two numbers side by side (rooms and adverts are in the cards on the right) */
@@ -283,7 +354,11 @@
   .g-rd-top { grid-template-columns:minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); align-items:stretch; }
   #rdKpis { margin-top:12px; }
   #rdKpis .kpi-n { font-size:22px; }
-  #rdKpis .card { padding:10px 14px; }
+  #rdKpis .card { padding:10px 12px; }
+  /* 7 boxes on a laptop: titles and their info icon on one line */
+  #rdKpis { gap:10px; }
+  #rdKpis .kpi-l { font-size:13px; white-space:nowrap; }   /* the icon may sit in the padding, never on its own line */
+  #rdKpis .kpi-l.has-tip .tip { margin-left:4px; }
   .g-rd { grid-template-columns:minmax(0, 0.75fr) minmax(0, 1.45fr) minmax(0, 1fr); align-items:start; margin-top:12px; }
   @media (max-width:1100px) { .g-rd-top, .g-rd { grid-template-columns:minmax(0, 1fr); } }
   #pipeCard { margin-top:12px; }
@@ -306,6 +381,9 @@
   .lr-n { font-size:14px; font-weight:700; color:var(--text); }
   .lr-s { color:var(--muted); font-size:12px; }
   .lr-day { flex:none; width:58px; font-weight:700; text-align:right; }
+  /* Still in HD received over 24h: "Not started · 2 days" */
+  .lr-ns { display:inline-block; margin-right:6px; padding:0 7px; border-radius:999px; background:var(--red-bg); color:var(--red-tx);
+           font-size:11px; font-weight:700; line-height:17px; white-space:nowrap; }
   .lr-bar { flex:none; width:90px; height:8px; border-radius:999px; background:var(--track); overflow:hidden; }
   .lr-bar span { display:block; height:100%; border-radius:999px; background:var(--s-fill, var(--green)); }
   .lr-left { flex:none; width:118px; text-align:right; font-size:13px; font-weight:700; color:var(--s-tx, var(--green-tx)); }
@@ -322,7 +400,7 @@
   .g-ref.fit { height:calc(100vh - var(--ref-off, 420px)); min-height:300px; grid-template-rows:minmax(0, 1fr); align-items:stretch; }
   .g-ref.fit .inbox-card { min-height:0; overflow:hidden; }
 
-  /* Lettings > Productivity: 5 team boxes, a 2x2 grid of caller cards (flag pill, 4x2 stats, 09:00-17:30 timeline) */
+  /* Lettings > Productivity: 5 team boxes, a 2x2 grid of caller cards (flag pill, 4x2 stats, 07:00-20:00 timeline) */
   .g-prod { grid-template-columns:repeat(2, minmax(0, 1fr)); margin-top:12px; }
   @media (max-width:900px) { .g-prod { grid-template-columns:minmax(0, 1fr); } }
   .g-prod > .card { display:flex; flex-direction:column; }
@@ -346,9 +424,16 @@
   .pc-stat { min-width:0; padding:8px 10px; background:#16171A; border:1px solid #24272C; border-radius:8px; }
   .pc-stat b { display:block; margin-top:2px; font-size:22px; line-height:1.15; color:var(--s-tx, var(--text)); }
   .pc-stat div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* Label row with an info icon: the words still end in "…", the popup isn't cut off */
+  .pc-stat div.pc-lab { display:flex; align-items:center; overflow:visible; }
+  .pc-lab > span:not(.tip), .pc-lab > small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pc-lab > small { flex:0 1 auto; margin-left:4px; }
+  .pc-lab .tip { flex:none; margin-left:4px; }
+  .pc-stat .tip .pop b { display:inline; margin:0; font-size:12px; line-height:inherit; color:var(--text); }
+  .pc-stat .tip .pop { color:#C9CCD3; }
   .pc-stat span { color:var(--muted); font-size:12px; }
   .pc-stat small { color:var(--muted); font-size:11px; }
-  /* Timeline 09:00-17:30: green = on a call, grey = short gap, red = downtime; after "now" the empty track */
+  /* Timeline 07:00-20:00: green = on a call, grey = short gap, red = downtime; after "now" the empty track */
   .tl-bar { position:relative; height:16px; border-radius:5px; background:var(--track); overflow:hidden; }
   .tl-bar span { position:absolute; top:0; bottom:0; }
   .tl-bar .tl-c { background:var(--green); min-width:3px; }
@@ -361,13 +446,22 @@
   .tl-l span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
   .tl-l span:first-child { transform:none; }
   .tl-l span:last-child { transform:translateX(-100%); }
+  .prod-day { margin:0 0 8px; color:var(--muted); font-size:12px; }   /* "Showing Fri 4 Dec (last working day)" */
+  .prod-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .prod-top .prod-day { margin:0; }
+  /* Productivity > This week vs last: number, then "▲ from 52" (arrow = up or down, colour green better / red worse, grey "=" same) */
+  .pw-table td { vertical-align:top; }
+  .pw-table th { white-space:nowrap; }
+  .pw-table td.r b { display:block; font-size:18px; line-height:1.2; }
+  .pw-cmp { display:block; margin-top:2px; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .pw-cmp i { font-style:normal; font-weight:700; color:var(--s-tx, var(--muted)); }
   .prod-foot { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 18px; margin-top:10px;
                color:var(--muted); font-size:12px; }
   .prod-foot .legend { font-size:12px; }
   .prod-foot .legend i { border-radius:3px; }
   /* Laptop: the 4 caller cards fill the screen under the top boxes (fitProductivity() sets --pr-off) */
-  .g-prod.fit { height:calc(100vh - var(--pr-off, 420px)); min-height:380px; grid-template-rows:repeat(2, minmax(0, 1fr)); }
-  .g-prod.fit > .card { min-height:0; }
+  /* Rows at least as tall as their content, so the cards never overlap when the screen is a little short (the page scrolls) */
+  .g-prod.fit { min-height:max(380px, calc(100vh - var(--pr-off, 420px))); grid-template-rows:repeat(2, minmax(min-content, 1fr)); }
   /* Short laptop screens (768px high): smaller stat boxes and top boxes so the 4 cards still fit */
   @media (min-width:761px) and (max-height:820px) {
     #screen-prod .kpi-n { font-size:22px; }
@@ -380,7 +474,7 @@
     .pc-stat .pc-under { font-size:10px; line-height:12px; margin-top:0; }
     .tl-bar { height:12px; }
     .tl-l { height:14px; margin-top:2px; }
-    .g-prod.fit { min-height:0; }
+    .g-prod.fit { min-height:calc(100vh - var(--pr-off, 420px)); }
   }
 
   /* Overview > Today: slim leaderboard banner at the top (opens the Leaderboard tab) */
@@ -455,9 +549,11 @@
   .lb-award-t span { display:block; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-award-t span.on { color:var(--text); }
   .lb-award-t span.sub { font-size:11px; color:#6B7079; margin-top:1px; }
+  /* "In progress" on an award: the same small amber pill as the sidebar */
+  .lb-award-t span.wip-pill { display:inline-flex; margin:2px 0 1px; color:var(--amber-tx); font-size:11px; overflow:visible; }
   .lb-prize { flex:none; padding:2px 9px; border-radius:999px; background:#3A2C12; color:#FFD66B; font-size:12px; font-weight:700; }
   .lb-table { width:100%; min-width:0; table-layout:auto; }
-  .lb-table th, .lb-table td { padding:6px 10px; }
+  .lb-table th, .lb-table td { padding:6px 7px; }
   .lb-table th { padding-top:2px; }
   .lb-table td { color:var(--text); }
   .lb-table th.r, .lb-table td.r { text-align:right; }
@@ -467,17 +563,44 @@
   .lb-rank.r1 { background:#FFD66B; color:#1A1405; }
   .lb-rank.r2 { background:#C9CCD3; color:#111214; }
   .lb-rank.r3 { background:#C08A5A; color:#111214; }
-  .lb-pts { display:flex; align-items:center; gap:10px; min-width:160px; }
+  .lb-pts { display:flex; align-items:center; gap:8px; min-width:90px; }
   .lb-bar { flex:1; height:10px; border-radius:999px; background:var(--track); overflow:hidden; }
   .lb-bar span { display:block; height:100%; border-radius:999px; background:var(--green); }
   .lb-pts b { min-width:44px; text-align:right; }
   .lb-past { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
   .lb-past:first-child { border-top:0; padding-top:0; }
-  .lb-past span { flex:1; color:var(--muted); }
+  .lb-past .lb-past-t { flex:1; min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-past .lb-past-t b { color:var(--text); }
+  /* Every saved week: the list scrolls once it's longer than the card */
+  #lbPast { max-height:260px; overflow-y:auto; }
   .lb-std-n { font-weight:700; color:var(--s-tx, var(--text)); }
   .lb-std-n small { color:var(--muted); font-weight:400; font-size:12px; }
   #lbStdCard { margin-top:12px; }
   .lb-table .who .avatar { width:24px; height:24px; font-size:11px; }
+  /* Places moved since the last saved rank: green ▲1, red ▼1, nothing for 0 */
+  .lb-move { font-size:11px; font-weight:700; }
+  .lb-move.up { color:var(--green-tx); }
+  .lb-move.down { color:var(--red-tx); }
+  /* Switches: League "This week / This month", Productivity "Today / This week vs last" */
+  .seg { display:inline-flex; flex:none; gap:2px; padding:3px; background:#16171A; border:1px solid var(--border); border-radius:999px; }
+  .seg button { padding:5px 12px; border:0; border-radius:999px; background:none; color:var(--muted); font-size:12px; font-weight:700;
+                line-height:1.2; cursor:pointer; }
+  .seg button:hover { color:var(--text); }
+  .seg button.on { background:var(--on-bg); color:var(--on-tx); }
+  .lb-th { display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-width:0; }
+  .tip.tip-h { margin-left:6px; vertical-align:-2px; }
+  /* Past winners: a month champion row ("December champion · Myriam") in gold */
+  .lb-past.month .lb-past-t { color:var(--amber-tx); font-weight:700; }
+  /* Leading this week: the border slowly glows gold */
+  .lb-lead { animation:lbBorder 3.5s ease-in-out infinite; }
+  @keyframes lbBorder { 0%, 100% { border-color:#4A3E18; } 50% { border-color:#C9A24A; } }
+  /* Numbers fade up once when the page first loads (not on the 5-minute refreshes) */
+  .fade-up { animation:fadeUp .8s ease-out both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  /* No animation at all for people who ask for reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
   .lb-lead-who .avatar { color:#111214; }
 
   /* Measure rows: label left, number and pill right */
@@ -720,6 +843,7 @@
         <div class="card">
           <div class="card-head"><h3>Team funnel this week</h3></div>
           <div id="funnel"></div>
+          <div class="conv" id="conv"></div>
           <div class="card-note" id="funnelNote">Deposits and contracts are from rooms (ClickUp)</div>
         </div>
         <div class="card">
@@ -778,6 +902,11 @@
 
   <!-- Lettings > Productivity (callers' day from the GHL call logs) -->
   <section class="screen" id="screen-prod" hidden>
+    <div class="prod-top">
+      <div class="seg" id="prodSeg" role="group" aria-label="Productivity view"><button type="button" class="on" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="week" aria-pressed="false">This week vs last</button></div>
+      <div class="prod-day" id="prodDay" hidden></div>
+    </div>
+    <div class="card" id="prodWeek" style="display:none"></div>
     <div class="grid g-kpi6" id="prodKpis"></div>
     <div class="grid g-prod" id="prodGrid"><div class="card empty">Loading…</div></div>
     <div class="prod-foot" id="prodFoot">
@@ -795,6 +924,8 @@
   <section class="screen" id="screen-propteam" hidden>
     <div class="grid g-team" id="teamMC"><div class="card empty">Loading…</div></div>
   </section>
+  <!-- Holding deposits / Contracts signed list, over the page (openList) -->
+  <div class="lp-back" id="listPanel" hidden><div class="lp" id="listBox" role="dialog" aria-modal="true"></div></div>
   <!-- Errors loading the People data (Callers, Joseph, Michael and Charm) -->
   <div class="err" id="err" hidden></div>
 
@@ -814,7 +945,12 @@
     </div>
     <div class="grid g-lb-mid">
       <div class="card">
-        <div class="card-head"><h3>League table</h3><span class="head-note" id="lbNote"></span></div>
+        <div class="card-head">
+          <div class="lb-th"><h3 id="lbTitle">League table</h3>
+            <div class="seg" id="lbSeg" role="group" aria-label="League table period"><button type="button" class="on" data-v="week" aria-pressed="true">This week</button><button type="button" data-v="month" aria-pressed="false">This month</button></div>
+          </div>
+          <span class="head-note" id="lbNote"></span>
+        </div>
         <div class="lb-wrap" id="lbTable"></div>
       </div>
       <div class="card">
@@ -1004,17 +1140,172 @@
       d === 0 ? 'Same as last week' + to : (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d)) + ' on last week' + to));
     return box;
   }
-  // Follow-up within 24h of viewings held: "6 of 7", the % under it, grey "1 pending" (pending not counted yet)
+  // Follow-up within 24h of viewings held: "6 of 7", the % under it with grey "· 1 pending" beside it (pending not counted yet)
   function followUpKpi(f) {
     if (!f) return kpi('Follow-up within 24h', '—');
     var due = f.done + f.missed, pct = due ? Math.round(f.done / due * 100) : null;
     var st = pct === null ? '' : pct >= 100 ? 'GREEN' : pct >= 70 ? 'AMBER' : 'RED';
     var box = kpi('Follow-up within 24h', due ? fmt(f.done) : '—', due ? ' of ' + fmt(due) : null, st);
-    if (pct !== null) box.appendChild(el('div', 'kpi-pct ' + st, pct + '%'));
-    else box.appendChild(el('div', 'kpi-note', 'None due yet'));
-    if (f.pending > 0) box.appendChild(el('div', 'kpi-note', fmt(f.pending) + ' pending'));
+    var pend = f.pending > 0 ? fmt(f.pending) + ' pending' : '';
+    if (pct !== null) {
+      var pc = el('div', 'kpi-pct ' + st, pct + '%');
+      if (pend) pc.appendChild(el('span', 'kpi-pend', '· ' + pend));   // same line as the %, so the box isn't taller
+      box.appendChild(pc);
+    } else box.appendChild(el('div', 'kpi-note', 'None due yet' + (pend ? ' · ' + pend : '')));
     return box;
   }
+  // Info icon for a Lettings team box title: [what it counts, where from]
+  var KPI_INFO = {
+    'Calls': ['All calls this week, Mon 00:00 UK to now.', 'GHL call logs'],
+    'Viewings booked': ['Viewings booked this week, credited to the person who booked them. Cancelled ones and calendar syncs left out.',
+      'GHL Viewings and Online Viewing calendars'],
+    'Viewings turned up': ['Viewings held this week that are not marked No show. Shows 100% until the team marks No show in GHL.',
+      'GHL viewing calendars'],
+    'Follow-up within 24h': ['Leads called or messaged within 24 hours after their viewing. Pending = the 24 hours have not passed yet.',
+      'GHL calls and messages'],
+    'Holding deposits': ['Rooms moved to HD received this week.', 'ClickUp Empty Units'],
+    'Contracts signed': ['Rooms moved to Ready for move in this week. Agent = who booked the new tenant\u2019s viewing.',
+      'ClickUp Empty Units, Coho tenant, GHL booking'],
+    'Google reviews': ['Positive Google reviews this week, 2 points each.', 'Google business profile (not connected yet)'],
+    'Started within 24h': ['Rooms where referencing started within 24 hours of the holding deposit, last 30 days.',
+      'ClickUp Empty Units status times']
+  };
+  // Adds the grey "i" icon after a box's title. right: the box sits near the right edge, so the popup opens leftwards
+  function withInfo(box, right) {
+    var l = box.querySelector('.kpi-l'), info = l && KPI_INFO[l.textContent];
+    if (!info) return box;
+    l.classList.add('has-tip');
+    l.appendChild(infoTip(l.textContent, info, right));
+    return box;
+  }
+  // The info icon itself: info = [what it counts, where from]; cls e.g. 'tip-h' after a card title
+  function infoTip(name, info, right, cls) {
+    var t = el('span', 'tip' + (right ? ' right' : '') + (cls ? ' ' + cls : ''));
+    t.tabIndex = 0;
+    t.setAttribute('role', 'button');
+    t.setAttribute('aria-label', 'What ' + name + ' counts');
+    t.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>';
+    var pop = el('span', 'pop');
+    pop.append(el('b', null, 'What it counts:'), ' ' + info[0], el('br'), el('b', null, info[2] || 'From:'), ' ' + info[1]);
+    t.appendChild(pop);
+    // Tap (phone) or click: open this one, close the others; a tap anywhere else closes it
+    t.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = !t.classList.contains('open');
+      closeTips();
+      t.classList.toggle('open', open);
+    });
+    return t;
+  }
+  // Info icons on Productivity and Referencing and adverts: [what it counts, from (, heading instead of "From:")]
+  var TIP_INFO = {
+    'Calls': ['Calls made and received that day; "out" = outbound.', 'GHL call logs'],
+    'Messages sent': ['SMS and emails sent by hand (automated workflow messages left out).', 'GHL messages'],
+    'Connected': ['Calls that were answered (had talk time).', 'GHL call logs'],
+    'Talk time': ['Total time on connected calls.', 'GHL call logs'],
+    'Avg call': ['Talk time divided by connected calls.', 'GHL call logs'],
+    'Different contacts': ['How many different people were called or messaged.', 'GHL calls and messages'],
+    'Avg gap': ['Average time between one call or message and the next, 09:00 to 17:30.', 'GHL calls and messages'],
+    'Longest gap': ['Longest time with no call or message, 09:00 to 17:30.', 'GHL calls and messages'],
+    'Downtime': ['All gaps over 5 minutes added up, 09:00 to 17:30. Includes admin, viewings and breaks, which GHL can\u2019t see.',
+      'GHL calls and messages'],
+    'First / last': ['First and last call or message of the day, 07:00 to 20:00.', 'GHL calls and messages'],
+    'Signed within 10 days': ['Rooms signed within 10 days of the holding deposit, last 30 days.', 'ClickUp Empty Units status times'],
+    'Live advert coverage': ['Empty rooms with a live advert on SpareRoom or OpenRent.', 'ClickUp Ads Tracker and Empty Units'],
+    'Avg time to sign': ['Days from holding deposit to Ready for move in, last 30 days.', 'ClickUp Empty Units status times'],
+    'Overdue': ['Live applications past day 10 and not signed.', 'ClickUp Empty Units'],
+    'Signed this week': ['Rooms moved to Ready for move in since Monday (same number as Contracts signed on Lettings team).',
+      'ClickUp Empty Units'],
+    'Extensions': ['Approved deadline extensions.', 'needs a process with Joseph', 'In progress:'],
+    'Closed this week': ['Rooms that went back to New or Cancelled after a holding deposit.', 'ClickUp Empty Units'],
+    'Live application ageing': ['Days since the holding deposit for every live application.', 'ClickUp Empty Units']
+  };
+  TIP_INFO['Referencing deadline compliance'] = TIP_INFO['Signed within 10 days'];
+  // Info icon after a box title (.kpi-l), text from TIP_INFO[key] (key: the title if not given)
+  function withTip(box, right, key) {
+    var l = box.querySelector('.kpi-l'), info = l && TIP_INFO[key || l.textContent];
+    if (!info) return box;
+    l.classList.add('has-tip');
+    l.appendChild(infoTip(l.textContent, info, right));
+    return box;
+  }
+  // Fixed titles in the page: Referencing deadline compliance, Live advert coverage, Live application ageing
+  (function () {
+    document.querySelectorAll('#screen-joseph .rd-head > .kpi-l').forEach(function (l) {
+      withTip(l.parentNode, l.textContent === 'Live advert coverage');
+    });
+    var h = document.querySelector('#ageCard .card-head h3');
+    if (h) h.appendChild(infoTip(h.textContent, TIP_INFO['Live application ageing'], false, 'tip-h'));
+  })();
+  function closeTips() { document.querySelectorAll('.tip.open').forEach(function (x) { x.classList.remove('open'); }); }
+  document.addEventListener('click', closeTips);
+
+  // "View list ›" line on a box: opens the list panel (which = 'hd' or 'contracts')
+  var LISTS = { hd: null, contracts: null };
+  function withList(box, which) {
+    var b = el('button', 'kpi-list', 'View list ›');
+    b.type = 'button';
+    b.addEventListener('click', function (e) { e.stopPropagation(); openList(which); });
+    box.appendChild(b);
+    return box;
+  }
+  function openList(which) {
+    var rows = LISTS[which] || [];
+    var back = document.getElementById('listPanel'), p = document.getElementById('listBox');
+    p.textContent = '';
+    var hd = which === 'hd';
+    var head = el('div', 'lp-head');
+    head.appendChild(el('h3', null, (hd ? 'Holding deposits this week' : 'Contracts signed this week') + ' · ' + fmt(rows.length)));
+    var note = '';
+    if (hd) note = rows.length ? 'Agent in progress' : '';
+    else {
+      var per = {}, order = [], nl = 0;
+      rows.forEach(function (r) {
+        if (r.agent === 'Not linked') { nl++; return; }
+        if (!per[r.agent]) { per[r.agent] = 0; order.push(r.agent); }
+        per[r.agent]++;
+      });
+      note = order.map(function (a) { return a + ' ' + per[a]; }).concat(nl ? [nl + ' not linked'] : []).join(' · ');
+    }
+    if (note) head.appendChild(el('span', null, note));
+    var x = el('button', 'lp-x', '✕');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', closeList);
+    head.appendChild(x);
+    var body = el('div', 'lp-body');
+    var h = el('div', 'lp-row h');
+    ['ROOM', 'TENANT', 'AGENT', 'DATE'].forEach(function (t) { h.appendChild(el('span', null, t)); });
+    body.appendChild(h);
+    if (!rows.length) body.appendChild(el('div', 'lp-none', LISTS[which] ? 'None this week yet.' : 'Not loaded yet.'));
+    rows.forEach(function (r) {
+      var row = el('div', 'lp-row');
+      var room = el('span', null, r.room);
+      room.title = r.room;
+      var ag = el('span', 'lp-ag' + (r.agent === 'Not linked' ? ' nl' : r.agent === 'In progress' ? ' ip' : ''), r.agent);
+      row.append(room, el('span', 'lp-ten', r.tenant), ag, el('span', 'lp-date', r.dateText || r.date || ''));
+      body.appendChild(row);
+    });
+    p.append(head, body, el('div', 'lp-foot', hd ? 'The agent shows once the tenant is added in Coho'
+      : 'Not linked = the tenant isn\u2019t in GHL viewing bookings (booked another way)'));
+    back.hidden = false;
+    x.focus();
+  }
+  function closeList() { document.getElementById('listPanel').hidden = true; }
+  document.getElementById('listPanel').addEventListener('click', function (e) { if (e.target === this) closeList(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeList(); closeTips(); } });
+
+  // Numbers fade up once: the class comes off when the animation ends, so switching tabs doesn't replay it
+  // (a hidden tab's numbers fade up the first time it's opened)
+  function fadeUpOnce(nodes) {
+    nodes.forEach(function (n) {
+      n.classList.add('fade-up');
+      n.addEventListener('animationend', function () { n.classList.remove('fade-up'); }, { once: true });
+    });
+  }
+  var fadedLettings = false;
+
   function kpi(label, value, small, status) {
     var box = el('div', 'card');
     var n = el('div', 'kpi-n' + (hasStatus(status) ? ' ' + status : ''), value);
@@ -1125,7 +1416,7 @@
     var cc = data.callerContracts;
     document.getElementById('funnelNote').textContent = (cc
       ? 'Contracts by caller: ' + fmt(cc.linked) + ' linked, ' + fmt(cc.notLinked) + ' not linked'
-      : 'Contracts by caller: not loaded yet') + ' · Holding deposits by caller: coming soon';
+      : 'Contracts by caller: not loaded yet') + ' · Holding deposits by caller: in progress';
     var box = document.getElementById('funnel');
     box.textContent = '';
     var t = data.viewingsTurnedUp || {};
@@ -1159,6 +1450,38 @@
     });
     box.appendChild(f);
   }
+  // Conversion rates this week (data.conversion, from Web.ts): label, value, "x of y" note
+  function renderConversion(data) {
+    var box = document.getElementById('conv');
+    box.textContent = '';
+    var c = data.conversion;
+    if (!c) { box.hidden = true; return; }
+    box.hidden = false;
+    var t = data.viewingsTurnedUp || {};
+    var calls = (data.callsByDay || []).reduce(function (s, d) { return s + (d.calls || 0); }, 0);
+    var n = function (v) { return typeof v === 'number' ? fmt(v) : '—'; };
+    var pc = function (v) { return typeof v === 'number' ? v + '%' : '—'; };
+    var ct = data.contractsSigned;
+    [['Calls to viewings booked', pc(c.callsToBooked), n(data.viewingsBooked) + ' of ' + fmt(calls) + ' calls'],
+     ['Booked to turned up', pc(c.bookedToTurnedUp), n(t.up) + ' of ' + n(data.viewingsBooked) + ' booked'],
+     ['Turned up to holding deposit', pc(c.turnedUpToDeposit), n(data.holdingDeposits) + ' of ' + n(t.up) + ' turned up'],
+     ['Contracts per 100 calls', typeof c.contractsPer100Calls === 'number' ? String(c.contractsPer100Calls) : '—',
+       n(ct) + (ct === 1 ? ' contract, ' : ' contracts, ') + fmt(calls) + ' calls']
+    ].forEach(function (x) {
+      var d = el('div');
+      d.title = x[0] + ': ' + x[1] + ' (' + x[2] + ')';
+      d.append(el('span', null, x[0]), el('b', null, x[1]), el('small', null, x[2]));
+      box.appendChild(d);
+    });
+  }
+  // UK date and time now: { day: 'yyyy-MM-dd', min: minutes after midnight }, whatever the laptop's timezone
+  function ukClock() {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())
+      .forEach(function (x) { p[x.type] = x.value; });
+    return { day: p.year + '-' + p.month + '-' + p.day, min: Number(p.hour) * 60 + Number(p.minute) };
+  }
   // Team calls by day (Mon-Fri this week): bar per day in the calls status colour, dashed line at the team target
   function renderCallsByDay(data) {
     var box = document.getElementById('callsByDay');
@@ -1167,9 +1490,13 @@
     document.getElementById('byDayNote').textContent = target ? 'Team target ' + fmt(target) + ' a day' : '';
     var top = days.reduce(function (m, d) { return Math.max(m, d.calls || 0); }, target) * 1.12 || 1;
     var chart = el('div', 'byday'), labels = el('div', 'bd-days');
-    var todayLabel = days.filter(function (d) { return d.calls != null; }).slice(-1)[0];
+    // Only today's bar during the working day (until 17:30 UK) is grey "so far". At the weekend, or once
+    // today's day is over, every bar is a finished day in its normal colour.
+    var ukNow = ukClock();
+    var todayLabel = days.filter(function (d) { return d.day === ukNow.day; })[0] || null;
+    var todayOpen = !!todayLabel && ukNow.min < 17 * 60 + 30;
     days.forEach(function (d) {
-      var isToday = d === todayLabel;
+      var isToday = d === todayLabel && todayOpen;
       var st = d.calls == null || !target || isToday ? '' : d.calls >= target ? 'GREEN' : d.calls >= amber * target ? 'AMBER' : 'RED';
       var col = el('div', 'bd-col' + (st ? ' ' + st : '') + (isToday ? ' today' : ''));
       col.title = d.label + ': ' + (d.calls == null ? 'not yet' : fmt(d.calls) + ' calls' + (isToday ? ' so far' : ''));
@@ -1211,25 +1538,33 @@
     kp.textContent = '';
     var soon = kpi('Google reviews', '');
     soon.lastChild.remove();
-    soon.appendChild(el('div', 'kpi-soon', 'Coming soon'));
+    soon.appendChild(el('div', 'kpi-soon', 'In progress'));
+    soon.appendChild(el('div', 'kpi-note', 'Connecting Google reviews'));
     // Each box compares this week to yesterday with last week to the same weekday (data.trend, from the daily report)
     var tr = data.trend;
+    LISTS.hd = data.hdList || null;
+    LISTS.contracts = data.contractsList || null;
     kp.append(
-      withTrend(kpi('Calls', fmt(sumWeek)), 'calls', tr),
-      withTrend(viewingsKpi(data), 'viewingsBooked', tr),
-      withTrend(turnedUpKpi(data), 'turnedUp', tr),
-      followUpKpi(data.followUp),
-      // Team totals from ClickUp "Empty Units"; plain numbers, no status colour yet
-      withTrend(kpi('Holding deposits', typeof data.holdingDeposits === 'number' ? fmt(data.holdingDeposits) : '—'),
-        'holdingDeposits', tr),
-      withTrend(kpi('Contracts signed', typeof data.contractsSigned === 'number' ? fmt(data.contractsSigned) : '—'),
-        'contractsSigned', tr),
-      soon
+      withInfo(withTrend(kpi('Calls', fmt(sumWeek)), 'calls', tr)),
+      withInfo(withTrend(viewingsKpi(data), 'viewingsBooked', tr)),
+      withInfo(withTrend(turnedUpKpi(data), 'turnedUp', tr)),
+      withInfo(followUpKpi(data.followUp)),
+      // Team totals from ClickUp "Empty Units"; plain numbers, no status colour yet. "View list ›" opens the rooms.
+      withList(withInfo(withTrend(kpi('Holding deposits', typeof data.holdingDeposits === 'number' ? fmt(data.holdingDeposits) : '—'),
+        'holdingDeposits', tr)), 'hd'),
+      withList(withInfo(withTrend(kpi('Contracts signed', typeof data.contractsSigned === 'number' ? fmt(data.contractsSigned) : '—'),
+        'contractsSigned', tr), true), 'contracts'),
+      withInfo(soon, true)
     );
 
     renderCallers(callers);
     renderFunnel(data);
+    renderConversion(data);
     renderCallsByDay(data);
+    if (!fadedLettings) {
+      fadedLettings = true;
+      fadeUpOnce(document.querySelectorAll('#kpisPeople .kpi-n, #conv b'));
+    }
     requestAnimationFrame(fitLettingsTeam);
 
     // Team cards: Michael and Charm go on Property, everyone else (Joseph) on Lettings
@@ -1252,6 +1587,7 @@
     if (!tj.children.length) tj.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
     renderReferencing(data.referencing);
     renderProductivity(data.productivity);
+    renderProdWeek(data.productivityWeek);
     renderLeaderboard(data.leaderboard);
     if (!tmc.children.length) tmc.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
     DATA.people = data;
@@ -1877,7 +2213,7 @@
     return e;
   }
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lbPlayed = false;
+  var lbPlayed = false, lbFaded = false;
   // Tab opens: points count up (1 second), league bars grow, and the winner gets a 3-second confetti burst.
   // Not on the 5-minute data refreshes, and nothing at all with reduced motion.
   function playLeaderboard() {
@@ -1950,6 +2286,7 @@
     lead.appendChild(lh);
     var who = el('div', 'lb-lead-who'), t = el('div');
     t.append(el('b', null, top.name), countUp(el('span', 'lb-lead-pts'), top.points, ' pts'));
+    if (!lbFaded) { lbFaded = true; fadeUpOnce([t]); }
     who.append(avatarEl(top.name), t);
     lead.appendChild(who);
     if (!done && S) {
@@ -1977,14 +2314,19 @@
     var aw = document.getElementById('lbAwards');
     var A = lb.activity, I = lb.improved;
     [['trophy', 'Salesperson of the Week', top.name + ' · ' + pts(top.points) + ' pts' + (done ? '' : ' so far'), '£25', true, 'most points'],
-     // Top Closer = most holding deposits: "Coming soon" until deposits are linked to callers
-     ['key', 'Top Closer', 'Coming soon', '£10', false, 'most holding deposits', 'Most holding deposits'],
+     // Top Closer = most holding deposits: "In progress" until deposits are linked to callers
+     ['key', 'Top Closer', 'In progress', '£10', false, 'most holding deposits', 'Most holding deposits'],
      ['phone', 'Activity Champion', A ? A.name + ' · ' + fmt(A.calls) + ' calls' : '—', '£5', !!A, 'most outbound calls'],
      ['trend', 'Most Improved', I ? I.name + ' · ' + (I.up >= 0 ? '+' : '') + pts(I.up) + ' pts on ' + pts(I.avg)
        : 'From week 4', '', !!I, 'vs own 4-week average']
     ].forEach(function (x) {
       var r = el('div', 'lb-award'), tt = el('div', 'lb-award-t');
-      tt.append(el('b', null, x[1]), el('span', x[4] ? 'on' : null, x[2]));
+      tt.appendChild(el('b', null, x[1]));
+      if (x[2] === 'In progress') {
+        var wp = el('span', 'wip-pill');
+        wp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>In progress';
+        tt.appendChild(wp);
+      } else tt.appendChild(el('span', x[4] ? 'on' : null, x[2]));
       if (x[6]) tt.appendChild(el('span', 'sub', x[6]));
       tt.title = x[1] + ': ' + x[5] + ' · ' + x[2];
       var ib = el('span', 'lb-ico ico-' + x[0]);
@@ -1994,23 +2336,73 @@
       aw.appendChild(r);
     });
 
-    // League table
-    document.getElementById('lbNote').textContent = 'This week, Mon to now';
-    var max = lb.callers.reduce(function (m, c) { return Math.max(m, c.points); }, 0) || 1;
+    // League table (This week / This month switch)
+    drawLeague();
+
+    // Past winners
+    var past = document.getElementById('lbPast');
+    // Every week saved in Leaderboard History, newest first, this week too once it's saved:
+    // "Week of 30 Nov · Myriam" and the points on the right. Month champions in gold: "December champion · Myriam".
+    // "First winner Fri 5pm" only while the history is empty.
+    var winners = lb.winners || lb.pastWinners || [];
+    if (!winners.length) past.appendChild(el('div', 'empty', 'First winner Fri 5pm'));
+    else winners.forEach(function (w) {
+      var isM = w.kind === 'month', lbl = isM ? w.label : weekOf(w.week);
+      var r = el('div', 'lb-past' + (isM ? ' month' : '')), t = el('span', 'lb-past-t', lbl + ' · ');
+      t.appendChild(el('b', null, w.winner));
+      t.title = lbl + ' · ' + w.winner + ' · ' + pts(w.points) + ' pts';
+      r.append(avatarEl(w.winner), t, el('b', null, pts(w.points) + ' pts'));
+      past.appendChild(r);
+    });
+    renderStandards(lb);
+  }
+  // League table: this week (lb.callers) or this month (lb.month.callers, WEEKS WON instead of REVIEWS)
+  var LB_MODE = 'week';
+  var LB_INFO = {
+    week: ['Points this week, Mon 00:00 UK to now. The leader at Fri 5pm is Salesperson of the Week.',
+      'GHL calls and viewings, ClickUp Empty Units, Coho'],
+    month: ['Points this month, the 1st 00:00 UK to now, same points as the week. Weeks won = this month\u2019s weeks the caller won. ' +
+      'The leader when the month ends goes into Past winners as the month\u2019s champion.',
+      'GHL calls and viewings, ClickUp Empty Units, Coho, Leaderboard History']
+  };
+  function drawLeague() {
+    var lb = LB, wrap = document.getElementById('lbTable');
+    wrap.textContent = '';
+    if (!lb || !lb.callers) return;
+    var month = LB_MODE === 'month', m = lb.month;
+    var list = month ? (m && m.callers ? m.callers : []) : lb.callers;
+    document.getElementById('lbNote').textContent = month ? (m ? m.monthName + ' so far, ' + m.fromText + ' to now' : '') : 'This week, Mon to now';
+    var title = document.getElementById('lbTitle'), oldTip = title.querySelector('.tip');
+    if (oldTip) oldTip.remove();
+    title.appendChild(infoTip('League table', LB_INFO[LB_MODE], false, 'tip-h'));
+    document.querySelectorAll('#lbSeg button').forEach(function (b) {
+      var on = b.getAttribute('data-v') === LB_MODE;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!list.length) { wrap.appendChild(el('div', 'empty', month ? 'This month isn\u2019t loaded yet.' : 'No callers set up yet.')); return; }
+    var max = list.reduce(function (mx, c) { return Math.max(mx, c.points); }, 0) || 1;
     var tb = el('table', 'lb-table'), thead = el('thead'), hr = el('tr'), body = el('tbody');
     [['#', ''], ['Caller', ''], ['Points', ''], ['Calls', 'r'], ['Booked', 'r'], ['Attended', 'r'], ['Deposits', 'r'],
-     ['Contracts', 'r'], ['Avg call', 'r']].forEach(function (h) { hr.appendChild(el('th', h[1] || null, h[0])); });
+     ['Contracts', 'r'], [month ? 'Weeks won' : 'Reviews', 'r'], ['Avg call', 'r']].forEach(function (h) { hr.appendChild(el('th', h[1] || null, h[0])); });
     thead.appendChild(hr);
-    lb.callers.forEach(function (c, i) {
+    list.forEach(function (c, i) {
       var tr = el('tr');
       var rk = el('td'); rk.appendChild(el('span', 'lb-rank' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)));
       var nm = el('td'), w = el('div', 'who'); w.append(avatarEl(c.name), c.name); nm.appendChild(w);
+      // Places moved since the last saved rank (data from Web.ts leaderboardData): ▲1 green, ▼1 red, nothing for 0
+      if (typeof c.move === 'number' && c.move !== 0) {
+        var mv = el('span', 'lb-move ' + (c.move > 0 ? 'up' : 'down'), (c.move > 0 ? '▲' : '▼') + Math.abs(c.move));
+        mv.title = (c.move > 0 ? 'Up ' : 'Down ') + Math.abs(c.move) + (Math.abs(c.move) === 1 ? ' place' : ' places') + ' since yesterday';
+        w.appendChild(mv);
+      }
       var pt = el('td'), pw = el('div', 'lb-pts'), bar = el('div', 'lb-bar'), fill = el('span');
       fill.style.width = (c.points / max * 100) + '%';
       bar.appendChild(fill); pw.append(bar, countUp(el('b'), c.points, '')); pt.appendChild(pw);
       tr.append(rk, nm, pt);
       var dash = function (v) { return v === null || v === undefined ? '–' : fmt(v); };
-      [[fmt(c.calls)], [fmt(c.booked)], [fmt(c.attended)], [dash(c.deposits)], [dash(c.contracts)]].forEach(function (x) {
+      [[fmt(c.calls)], [fmt(c.booked)], [fmt(c.attended)], [dash(c.deposits)], [dash(c.contracts)],
+       [month ? fmt(c.weeksWon || 0) : dash(c.reviews)]].forEach(function (x) {
         tr.appendChild(el('td', 'r' + (x[0] === '–' ? ' dash' : ''), x[0]));
       });
       // Avg call this week: red under 0:30
@@ -2020,18 +2412,16 @@
       body.appendChild(tr);
     });
     tb.append(thead, body);
-    document.getElementById('lbTable').appendChild(tb);
-
-    // Past winners
-    var past = document.getElementById('lbPast');
-    if (!lb.pastWinners || !lb.pastWinners.length) past.appendChild(el('div', 'empty', 'First winner Fri 5pm'));
-    else lb.pastWinners.forEach(function (w) {
-      var r = el('div', 'lb-past');
-      r.append(avatarEl(w.winner), el('b', null, w.winner), el('span', null, weekOf(w.week)), el('b', null, pts(w.points) + ' pts'));
-      past.appendChild(r);
-    });
-
-    // Minimum standards per caller
+    wrap.appendChild(tb);
+  }
+  document.getElementById('lbSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.getAttribute('data-v') === LB_MODE) return;
+    LB_MODE = b.getAttribute('data-v');
+    drawLeague();
+  });
+  // Minimum standards per caller (this week)
+  function renderStandards(lb) {
     var st = el('table', 'lb-table'), sh = el('thead'), shr = el('tr'), sb = el('tbody');
     ['Caller', 'Calls today (80)', 'Calls this week (400)', 'CRM updates', 'Viewing attendance (70%)', 'Follow-up (100%)']
       .forEach(function (h, i) { shr.appendChild(el('th', null, h)); });
@@ -2072,8 +2462,10 @@
   document.getElementById('lbBanner').addEventListener('click', function () { setHash('overview/leaderboard'); });
 
   // Lettings > Productivity: today's calls per caller (data.productivity, from Web.ts productivityData).
-  // Times in the data are minutes after 09:00; the working day is 09:00-17:30 (510 minutes).
-  var DAY_MIN = 510;
+  // Weekends and weekdays before the first activity: the last working day (p.past, p.shownDay 'Fri 4 Dec').
+  // Times in the data are minutes after 09:00. The timeline bar runs 07:00-20:00 UK (-120 to 660, 780 minutes),
+  // the same window as First / last; gaps and downtime are worked out for 09:00-17:30 only.
+  var TL_FROM = -120, DAY_MIN = 780;
   function durText(sec) {           // 45s, 12m, 1h 05m
     if (sec == null) return '—';
     sec = Math.round(sec);
@@ -2095,13 +2487,16 @@
   function renderProductivity(p) {
     var kp = document.getElementById('prodKpis'), g = document.getElementById('prodGrid');
     kp.textContent = ''; g.textContent = '';
+    var dayLbl = document.getElementById('prodDay');
+    dayLbl.hidden = !(p && p.past);
+    dayLbl.textContent = p && p.past ? 'Showing ' + p.shownDay + ' (last working day)' : '';
     if (!p || p.off) {
-      g.appendChild(el('div', 'card empty', p && p.off ? 'Weekend: Productivity shows weekdays, 09:00 to 17:30.' : 'No data yet.'));
+      g.appendChild(el('div', 'card empty', p && p.off ? 'Weekend: Productivity shows weekdays, activity 07:00 to 20:00 UK.' : 'No data yet.'));
       requestAnimationFrame(fitProductivity);
       return;
     }
     var cs = p.callers || [];
-    var calls = kpi('Calls today', fmt(p.calls));
+    var calls = kpi(p.past ? 'Calls' : 'Calls today', fmt(p.calls));
     calls.appendChild(el('div', 'kpi-note', fmt(p.outbound) + ' outbound · ' + cs.length + ' callers' +
       (typeof p.messages === 'number' ? ' · ' + fmt(p.messages) + (p.messages === 1 ? ' message' : ' messages') + ' sent' : '')));
     var talk = kpi('Talk time', durText(p.talk));
@@ -2113,7 +2508,7 @@
     var lg = p.longestGap;
     var long = kpi('Longest gap', lg ? durText(lg.sec) : '—', null, 'RED');
     if (lg) long.appendChild(el('div', 'kpi-note', lg.who + ' · ' + lg.from + '–' + lg.to));
-    kp.append(calls, talk, avg, down, long);
+    kp.append(withTip(calls, false, 'Calls'), withTip(talk), withTip(avg), withTip(down), withTip(long, true));
 
     cs.forEach(function (c) {
       var card = el('div', 'card');
@@ -2132,18 +2527,20 @@
        [none ? '—' : durText(c.talk), 'Talk time', '', ''],
        [mss(c.avgCall), 'Avg call', callSt(c.avgCall), ''],
        [fmt(c.contacts), 'Different contacts', '', ''],
-       [mss(c.avgGap), 'Avg gap', gapSt(c.avgGap), ''],
+       [c.avgGap >= 3600 ? durText(c.avgGap) : mss(c.avgGap), 'Avg gap', gapSt(c.avgGap), ''],   // 1h 12m from an hour
        [c.longestGap ? durText(c.longestGap.sec) : '—', 'Longest gap', c.longestGap ? longSt(c.longestGap.sec) : '',
         c.longestGap ? c.longestGap.from + '–' + c.longestGap.to : '', '', '', true],
        [durText(c.downtime), 'Downtime', c.longestGap ? downSt(c.downtime) : '', c.gapsOver5 ? c.gapsOver5 + ' over 5 min' : '', '', '', true],
        // Red if the first activity was after 09:15, or the last before 17:00 once the day is over
        [c.firstActivity ? c.firstActivity + '–' + c.lastActivity : '—', 'First / last', c.activityStatus || '', '', '', 'pc-times']
-      ].forEach(function (x) {
+      ].forEach(function (x, i) {
         var s = el('div', 'pc-stat' + (x[2] ? ' ' + x[2] : ''));
-        var l = el('div');
+        var l = el('div', 'pc-lab');
         l.appendChild(el('span', null, x[1]));
+        // Info icon right after the label (boxes 4 and 5 of a row open the popup leftwards)
+        if (TIP_INFO[x[1]]) l.appendChild(infoTip(x[1], TIP_INFO[x[1]], i % 5 >= 3));
         // x[6]: the note goes on a small grey line under the number (so it isn't cut off), else next to the label
-        if (x[3] && !x[6]) l.append(' ', el('small', null, '· ' + x[3]));
+        if (x[3] && !x[6]) l.appendChild(el('small', null, '· ' + x[3]));
         l.title = x[1] + (x[3] ? ' · ' + x[3] : '');
         var num = el('b', x[5] || null, x[0]);
         if (x[4]) num.appendChild(el('small', null, x[4]));
@@ -2160,26 +2557,100 @@
     });
     requestAnimationFrame(fitProductivity);
   }
-  // Timeline bar 09:00-17:30 with a white line at "now" while the day is on
+  // Productivity > This week vs last (data.productivityWeek, from Web.ts productivityWeekData): one row per agent,
+  // averages per working day, and under each number last week's: "▲ from 52". Arrow = which way it moved (▲ up, ▼ down), colour green = better, red = worse,
+  // grey "=" = the same. Better = higher calls, talk time, avg call, contracts per 100 calls; lower avg gap, downtime.
+  var PROD_MODE = 'today';
+  var PW_INFO = ['Each agent\u2019s average per working day: the finished weekdays (today once it\u2019s over at 20:00) they made calls ' +
+    'or sent messages. Same rules as Today: activity 07:00 to 20:00 UK, gaps 09:00 to 17:30, downtime = gaps over 5 min. ' +
+    'Under each number: last week, Mon to Fri.', 'GHL call and message logs; contracts from ClickUp Empty Units and Coho'];
+  function renderProdWeek(w) {
+    var box = document.getElementById('prodWeek');
+    box.textContent = '';
+    var head = el('div', 'card-head'), h = el('h3', null, 'Each agent, this week vs last week');
+    h.appendChild(infoTip('This week vs last', PW_INFO, false, 'tip-h'));
+    head.appendChild(h);
+    var n = w ? w.daysThisWeek : 0;
+    if (w) head.appendChild(el('span', 'head-note', n ? 'Per working day · ' + n + (n === 1 ? ' finished day' : ' finished days') + ' this week'
+      : 'No finished day yet this week'));
+    box.appendChild(head);
+    if (!w) {
+      box.appendChild(el('div', 'empty', 'No data yet: it fills in hourly.'));
+      applyProdMode();
+      return;
+    }
+    var gapTxt = function (s) { return s >= 3600 ? durText(s) : mss(s); };
+    var per = function (v) { return String(v); };
+    // [field, format, higher is better]
+    var COLS = [['callsPerDay', fmt, true], ['talkPerDay', durText, true], ['avgCall', mss, true], ['avgGap', gapTxt, false],
+      ['downPerDay', durText, false], ['per100', per, true]];
+    var wrap = el('div', 'lb-wrap'), tb = el('table', 'lb-table pw-table'), thead = el('thead'), hr = el('tr'), body = el('tbody');
+    [['Agent', ''], ['Calls a day', 'r'], ['Talk time a day', 'r'], ['Avg call', 'r'], ['Avg gap', 'r'], ['Downtime a day', 'r'],
+     ['Contracts per 100 calls', 'r']].forEach(function (x) { hr.appendChild(el('th', x[1] || null, x[0])); });
+    thead.appendChild(hr);
+    (w.callers || []).forEach(function (c) {
+      var tr = el('tr'), nm = el('td'), who = el('div', 'who');
+      who.append(avatarEl(c.name), c.name);
+      nm.appendChild(who);
+      tr.appendChild(nm);
+      COLS.forEach(function (col) {
+        var now = c.now ? c.now[col[0]] : null, last = c.last ? c.last[col[0]] : null;
+        var td = el('td', 'r');
+        td.appendChild(el('b', null, now == null ? '—' : col[1](now)));
+        if (now != null && last != null) {
+          var a = col[1](now), b = col[1](last), same = a === b, better = col[2] ? now > last : now < last;
+          var cmp = el('span', 'pw-cmp');
+          cmp.append(el('i', same ? null : better ? 'GREEN' : 'RED', same ? '=' : now > last ? '▲' : '▼'), (same ? ' ' : ' from ') + b);
+          cmp.title = 'Last week ' + b + (same ? ' (the same)' : better ? ' (better now)' : ' (worse now)');
+          td.appendChild(cmp);
+        } else if (now != null && !c.last) td.appendChild(el('span', 'pw-cmp', 'No last week'));
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    tb.append(thead, body);
+    wrap.appendChild(tb);
+    box.append(wrap, el('div', 'card-note', 'Last week\u2019s numbers in grey after the arrow · ▲ up · ▼ down · green better · red worse · = same'));
+    applyProdMode();
+  }
+  function applyProdMode() {
+    var wk = PROD_MODE === 'week';
+    document.getElementById('prodWeek').style.display = wk ? '' : 'none';
+    ['prodKpis', 'prodGrid', 'prodFoot', 'prodDay'].forEach(function (id) { document.getElementById(id).style.display = wk ? 'none' : ''; });
+    document.querySelectorAll('#prodSeg button').forEach(function (b) {
+      var on = b.getAttribute('data-v') === PROD_MODE;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    requestAnimationFrame(fitProductivity);
+  }
+  document.getElementById('prodSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.getAttribute('data-v') === PROD_MODE) return;
+    PROD_MODE = b.getAttribute('data-v');
+    applyProdMode();
+  });
+  // Timeline bar 07:00-20:00 with a white line at "now" while the day is on
   function timeline(segs, now, marks) {
     var w = el('div'), bar = el('div', 'tl-bar');
-    var pct = function (m) { return Math.max(0, Math.min(100, m / DAY_MIN * 100)) + '%'; };
+    var pct = function (m) { return Math.max(0, Math.min(100, (m - TL_FROM) / DAY_MIN * 100)) + '%'; };
+    var wid = function (m) { return Math.max(0, Math.min(100, m / DAY_MIN * 100)) + '%'; };   // a length, not a time
     segs.forEach(function (s) {
       var x = el('span', 'tl-' + s[2]);
       x.style.left = pct(s[0]);
-      x.style.width = pct(s[1] - s[0]);
+      x.style.width = wid(s[1] - s[0]);
       bar.appendChild(x);
     });
     // A blue mark per message sent, 2 minutes wide (at least 3px), on top of the call and gap colours
     marks.forEach(function (m) {
       var x = el('span', 'tl-m');
       x.style.left = pct(m);
-      x.style.width = pct(2);
+      x.style.width = wid(2);
       bar.appendChild(x);
     });
-    if (now > 0 && now < DAY_MIN) { var n = el('i', 'tl-now'); n.style.left = pct(now); bar.appendChild(n); }
+    if (now > TL_FROM && now < TL_FROM + DAY_MIN) { var n = el('i', 'tl-now'); n.style.left = pct(now); bar.appendChild(n); }
     var labels = el('div', 'tl-l');
-    [['09:00', 0], ['11:00', 120], ['13:00', 240], ['15:00', 360], ['17:30', 510]].forEach(function (x) {
+    [['07:00', -120], ['10:00', 60], ['13:00', 240], ['16:00', 420], ['20:00', 660]].forEach(function (x) {
       var s = el('span', null, x[0]);
       s.style.left = pct(x[1]);
       labels.appendChild(s);
@@ -2225,7 +2696,15 @@
     var t = el('div', 'lr-t');
     var n = el('div', 'lr-n', x.name);
     n.title = x.name;
-    t.append(n, el('div', 'lr-s', x.stage.toUpperCase() + ' · HD ' + x.hd + ' · due ' + x.due));
+    var sub = el('div', 'lr-s');
+    // Still in HD received over 24h (Web.ts referencingDeadlineData): red "Not started · 2 days" at the start of the line
+    if (x.notStartedDays) {
+      var ns = el('span', 'lr-ns', 'Not started · ' + x.notStartedDays + (x.notStartedDays === 1 ? ' day' : ' days'));
+      ns.title = 'Still in HD received: referencing not started after 24 hours';
+      sub.appendChild(ns);
+    }
+    sub.append(x.stage.toUpperCase() + ' · HD ' + x.hd + ' · due ' + x.due);
+    t.append(n, sub);
     var st = dayStatus(x.day);
     var bar = el('div', 'lr-bar ' + st), fill = el('span');
     fill.style.width = Math.min(100, Math.max(4, x.day / 10 * 100)) + '%';
@@ -2260,18 +2739,26 @@
       box.append(el('div', 'hl-pct ' + st, d.compliancePct + '%'),
         el('div', 'hl-t', fmt(d.within10) + ' of ' + fmt(d.signed30) + ' signed within 10 days · target 100%'), split);
     }
-    // Six small boxes
+    // Seven small boxes
     var withNote = function (b, note) { if (note) b.appendChild(el('div', 'kpi-note', note)); return b; };
+    // Referencing started within 24h of the HD, last 30 days: green 100%, amber from 70%, red below
+    var start24Box = function (s) {
+      var pct = s && s.pct !== null && s.pct !== undefined ? s.pct : null;
+      var stt = pct === null ? '' : pct >= 100 ? 'GREEN' : pct >= 70 ? 'AMBER' : 'RED';
+      return withInfo(withNote(kpi('Started within 24h', pct === null ? '—' : pct + '%', null, stt),
+        !s ? 'Not loaded yet' : (s.counted ? fmt(s.onTime) + ' of ' + fmt(s.counted) + ', last 30 days' : 'None in the last 30 days') + ' · target 100%'));
+    };
     k.append(
-      withNote(kpi('Signed within 10 days', d.compliancePct === null ? '—' : d.compliancePct + '%', null,
+      withTip(withNote(kpi('Signed within 10 days', d.compliancePct === null ? '—' : d.compliancePct + '%', null,
         d.compliancePct === null ? '' : d.compliancePct >= 100 ? 'GREEN' : d.compliancePct >= 70 ? 'AMBER' : 'RED'),
-        d.signed30 ? fmt(d.within10) + ' of ' + fmt(d.signed30) + ', last 30 days' : 'Last 30 days'),
-      withNote(kpi('Avg time to sign', d.avgDays === null ? '—' : d.avgDays + ' days', null,
-        d.avgDays === null ? '' : d.avgDays <= 10 ? 'GREEN' : d.avgDays <= 15 ? 'AMBER' : 'RED'), 'From HD, last 30 days'),
-      withNote(kpi('Overdue', fmt(d.overdue), null, d.overdue ? 'RED' : 'GREEN'), 'Live, over 10 days'),
-      withNote(kpi('Signed this week', fmt(d.signedThisWeek)), 'Contracts since Monday'),
-      withNote(kpi('Extensions', '–'), 'Coming soon'),
-      withNote(kpi('Closed this week', fmt(d.closedThisWeek)), 'Fell through after HD')
+        d.signed30 ? fmt(d.within10) + ' of ' + fmt(d.signed30) + ', last 30 days' : 'Last 30 days')),
+      withTip(withNote(kpi('Avg time to sign', d.avgDays === null ? '—' : d.avgDays + ' days', null,
+        d.avgDays === null ? '' : d.avgDays <= 10 ? 'GREEN' : d.avgDays <= 15 ? 'AMBER' : 'RED'), 'From HD, last 30 days')),
+      withTip(withNote(kpi('Overdue', fmt(d.overdue), null, d.overdue ? 'RED' : 'GREEN'), 'Live, over 10 days')),
+      withTip(withNote(kpi('Signed this week', fmt(d.signedThisWeek)), 'Contracts since Monday')),
+      start24Box(d.start24),
+      withTip(withNote(kpi('Extensions', '–'), 'In progress'), true),
+      withTip(withNote(kpi('Closed this week', fmt(d.closedThisWeek)), 'Fell through after HD'), true)
     );
     // Ageing: split bar and one row per band
     var a = d.ageing, bands = [[a.onTrack, 'var(--green)', 'Days 0–5', 'On track'], [a.attention, 'var(--amber)', 'Days 6–8', 'Attention'],
@@ -2395,7 +2882,7 @@
     requestAnimationFrame(fitEmptyRooms);
     requestAnimationFrame(fitLettingsTeam);
     requestAnimationFrame(fitProductivity);
-    if (screen === 'leader') requestAnimationFrame(playLeaderboard);
+    if (screen === 'leader' && !lbPlayed) requestAnimationFrame(playLeaderboard);   // once per page load
   }
 
   // History tab: saved daily reports, one day at a time.
