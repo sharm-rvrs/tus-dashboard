@@ -407,7 +407,8 @@
   .pc-head { display:flex; align-items:center; gap:10px; }
   .pc-head .avatar { width:34px; height:34px; font-size:15px; }
   .pc-head b { flex:1; min-width:0; font-size:17px; }
-  .pc-stats { flex:1; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); align-content:center; gap:8px; margin:10px 0; }
+  .pc-stats { flex:1; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); align-content:center; gap:8px; margin:10px 0; }
+  .pc-stat.pc-wide { grid-column:span 2; }   /* First / last: 2 boxes wide, so the times fit */
   /* Narrower laptops: 5 boxes per row get tight, so smaller numbers and padding */
   .pc-stat .pc-under { margin-top:1px; color:var(--muted); font-size:11px; line-height:13px; }
   .pc-stat div { line-height:1.3; }
@@ -458,6 +459,40 @@
   .prod-foot { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 18px; margin-top:10px;
                color:var(--muted); font-size:12px; }
   .prod-foot .legend { font-size:12px; }
+  /* Productivity > Last 4 weeks: measure pills, "What changed" strip, 4 week boxes 2x2 (newest bottom right),
+     one bar per agent on the same scale in all 4 boxes. Red = 30% or more worse than that agent's earlier weeks. */
+  .p4-pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .p4-pills button { min-height:36px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:none;
+                     color:#C9CCD3; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .p4-pills button:hover { color:var(--text); }
+  .p4-pills button.on { border-color:var(--green); background:var(--on-bg); color:var(--on-tx); }
+  .p4-changes { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+  .p4-ch { display:flex; flex-direction:column; gap:4px; min-width:0; padding:10px 12px; background:#16171A;
+           border:1px solid var(--border); border-radius:10px; }
+  .p4-ch b { font-size:14px; }
+  .p4-ch span { color:#C9CCD3; font-size:13px; line-height:1.4; }
+  .p4-ch.bad { border-color:#5A2A2A; }
+  .p4-ch span.RED { color:var(--red-tx); }
+  .p4-ch span.AMBER { color:var(--amber-tx); }
+  .p4-ch.warn { border-color:#4A3E18; }
+  .p4-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 12px; margin:16px 0 10px; }
+  .p4-head h3 { margin:0; font-size:16px; }
+  .p4-head span { color:var(--muted); font-size:12px; }
+  .p4-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+  .p4-week { display:flex; flex-direction:column; gap:10px; }
+  .p4-week .card-head { margin-bottom:0; }
+  .p4-week .card-head h3 { font-size:15px; }
+  .p4-row { display:grid; grid-template-columns:90px minmax(0, 1fr); gap:12px; align-items:center; }
+  .p4-row > span { color:#C9CCD3; font-size:13px; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .p4-track { display:flex; align-items:center; gap:8px; min-width:0; }
+  .p4-bar { display:block; flex:none; height:18px; max-width:80%; border-radius:4px; background:var(--green); transition:width .6s ease-out; }
+  .p4-bar.RED { background:var(--red); }
+  .p4-track b { font-size:13px; white-space:nowrap; }
+  .p4-track b.RED { color:var(--red-tx); }
+  .p4-miss { color:var(--muted); font-size:12px; }
+  @media (max-width:900px) { .p4-changes { grid-template-columns:repeat(2, minmax(0, 1fr)); } .p4-grid { grid-template-columns:minmax(0, 1fr); } }
+  @media (max-width:560px) { .p4-changes { grid-template-columns:minmax(0, 1fr); } .p4-row { grid-template-columns:70px minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .p4-bar { transition:none; } }
   .prod-foot .legend i { border-radius:3px; }
   /* Laptop: the 4 caller cards fill the screen under the top boxes (fitProductivity() sets --pr-off) */
   /* Rows at least as tall as their content, so the cards never overlap when the screen is a little short (the page scrolls) */
@@ -626,6 +661,14 @@
   .chev span { margin-top:4px; color:var(--label); font-size:12px; line-height:1.25; }
   /* Empty rooms: room with no advert in red */
   .row-l.RED { color:var(--s-tx); }
+  /* Where the advert is live (portal check): small "SpareRoom" / "OpenRent" tags, "Not checked" in grey */
+  /* On a small second line under the room name, so the name keeps its width next to "Empty N days" */
+  .row-trim .row-l.has-tags { display:flex; flex-direction:column; gap:3px; white-space:normal; }
+  .row-l.has-tags .row-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ad-tags { display:flex; flex-wrap:wrap; gap:4px; }
+  .ad-tag { flex:none; padding:1px 6px; border:1px solid var(--border); border-radius:6px; color:#C9CCD3; font-size:11px; font-weight:400; line-height:1.3; }
+  .ad-tag.muted { color:var(--muted); border-color:var(--line); }
+  @media (max-width:560px) { .ad-tag { padding:1px 5px; font-size:10px; } }
 
   /* Compliance: one thin bar split red / amber / grey, the 3 numbers under it */
   .split { display:flex; height:8px; margin:6px 0 12px; border-radius:999px; overflow:hidden; background:var(--track); gap:2px; }
@@ -903,10 +946,11 @@
   <!-- Lettings > Productivity (callers' day from the GHL call logs) -->
   <section class="screen" id="screen-prod" hidden>
     <div class="prod-top">
-      <div class="seg" id="prodSeg" role="group" aria-label="Productivity view"><button type="button" class="on" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="week" aria-pressed="false">This week vs last</button></div>
+      <div class="seg" id="prodSeg" role="group" aria-label="Productivity view"><button type="button" class="on" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="week" aria-pressed="false">This week vs last</button><button type="button" data-v="weeks4" aria-pressed="false">Last 4 weeks</button></div>
       <div class="prod-day" id="prodDay" hidden></div>
     </div>
     <div class="card" id="prodWeek" style="display:none"></div>
+    <div id="prod4" style="display:none"></div>
     <div class="grid g-kpi6" id="prodKpis"></div>
     <div class="grid g-prod" id="prodGrid"><div class="card empty">Loading…</div></div>
     <div class="prod-foot" id="prodFoot">
@@ -1205,6 +1249,7 @@
     'Connected': ['Calls that were answered (had talk time).', 'GHL call logs'],
     'Talk time': ['Total time on connected calls.', 'GHL call logs'],
     'Avg call': ['Talk time divided by connected calls.', 'GHL call logs'],
+    'Short calls': ['Connected calls under 10 seconds, as a % of connected calls.', 'GHL call logs'],
     'Different contacts': ['How many different people were called or messaged.', 'GHL calls and messages'],
     'Avg gap': ['Average time between one call or message and the next, 09:00 to 17:30.', 'GHL calls and messages'],
     'Longest gap': ['Longest time with no call or message, 09:00 to 17:30.', 'GHL calls and messages'],
@@ -1212,7 +1257,8 @@
       'GHL calls and messages'],
     'First / last': ['First and last call or message of the day, 07:00 to 20:00.', 'GHL calls and messages'],
     'Signed within 10 days': ['Rooms signed within 10 days of the holding deposit, last 30 days.', 'ClickUp Empty Units status times'],
-    'Live advert coverage': ['Empty rooms with a live advert on SpareRoom or OpenRent.', 'ClickUp Ads Tracker and Empty Units'],
+    'Live advert coverage': ['Empty rooms with a live advert on SpareRoom or OpenRent, from the automatic portal check in the Ads Tracker.',
+      'ClickUp Ads Tracker'],
     'Avg time to sign': ['Days from holding deposit to Ready for move in, last 30 days.', 'ClickUp Empty Units status times'],
     'Overdue': ['Live applications past day 10 and not signed.', 'ClickUp Empty Units'],
     'Signed this week': ['Rooms moved to Ready for move in since Monday (same number as Contracts signed on Lettings team).',
@@ -1588,6 +1634,7 @@
     renderReferencing(data.referencing);
     renderProductivity(data.productivity);
     renderProdWeek(data.productivityWeek);
+    renderProd4(data.productivity4);
     renderLeaderboard(data.leaderboard);
     if (!tmc.children.length) tmc.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
     DATA.people = data;
@@ -2123,7 +2170,9 @@
       ads.append(el('div', 'hl-pct ' + (ref.advertisedPct === 100 ? 'GREEN' : ref.advertisedPct >= 70 ? 'AMBER' : 'RED'), ref.advertisedPct + '%'),
         el('div', 'hl-t', fmt(ref.advertised) + ' of ' + fmt(ref.empty) + ' empty rooms · target 100%'), split);
     }
-    document.getElementById('subEU').textContent = fmt(ref.empty) + ' empty, longest first';
+    // An Empty Units tab from before the portal check has no "Live on" column: say so instead of showing no tags
+    document.getElementById('subEU').textContent = fmt(ref.empty) + ' empty, longest first' +
+      (ref.portalCheck === false ? ' · portal check not read yet' : '');
     emptyRoomsPager.set(ref.items || []);
     renderDeadline(ref.deadline);
     requestAnimationFrame(fitEmptyRooms);
@@ -2140,7 +2189,7 @@
     var pipe = document.getElementById('pipeCard');
     var below = pipe.offsetHeight + parseFloat(getComputedStyle(pipe).marginTop);
     grid.style.setProperty('--ref-off', (grid.getBoundingClientRect().top + window.scrollY + below + MAIN_PAD_BOTTOM) + 'px');
-    fitList('roomsCard', 'rowsEU', emptyRoomsPager, emptyRoomRow({ name: 'X', days: 1, advert: false }));
+    fitList('roomsCard', 'rowsEU', emptyRoomsPager, emptyRoomRow({ name: 'X', days: 1, advert: false, liveOn: ['OpenRent'] }));
     fitList('liveCard', 'rowsLR', liveRefPager, liveRefRow({ name: 'X', stage: 'X', day: 1, left: 9, hd: 'X', due: 'X' }));
   }
   function fitList(cardId, bodyId, pager, probe) {
@@ -2519,11 +2568,13 @@
       if (c.flag) head.appendChild(el('span', 'pill ' + c.flag.status, c.flag.text));
       var none = !c.calls;
       var stats = el('div', 'pc-stats');
-      // 5 a row. Top: Calls, Messages sent, Connected, Talk time, Avg call.
-      // Bottom: Different contacts, Avg gap, Longest gap, Downtime, First / last activity
+      // 6 a row. Top: Calls, Messages sent, Connected, Short calls, Talk time, Avg call.
+      // Bottom: Different contacts, Avg gap, Longest gap, Downtime, First / last activity (2 boxes wide)
       [[fmt(c.calls), 'Calls', '', fmt(c.outbound) + ' out'],
        [typeof c.messages === 'number' ? fmt(c.messages) : '—', 'Messages sent', '', ''],
        [fmt(c.connected), 'Connected', '', c.calls ? Math.round(c.connected / c.calls * 100) + '% of calls' : '', '', '', true],
+       [c.connected && c.shortCalls != null ? Math.round(c.shortCalls / c.connected * 100) + '%' : '—', 'Short calls', '',
+        c.connected && c.shortCalls != null ? fmt(c.shortCalls) + ' under 10s' : '', '', '', true],
        [none ? '—' : durText(c.talk), 'Talk time', '', ''],
        [mss(c.avgCall), 'Avg call', callSt(c.avgCall), ''],
        [fmt(c.contacts), 'Different contacts', '', ''],
@@ -2532,13 +2583,13 @@
         c.longestGap ? c.longestGap.from + '–' + c.longestGap.to : '', '', '', true],
        [durText(c.downtime), 'Downtime', c.longestGap ? downSt(c.downtime) : '', c.gapsOver5 ? c.gapsOver5 + ' over 5 min' : '', '', '', true],
        // Red if the first activity was after 09:15, or the last before 17:00 once the day is over
-       [c.firstActivity ? c.firstActivity + '–' + c.lastActivity : '—', 'First / last', c.activityStatus || '', '', '', 'pc-times']
+       [c.firstActivity ? c.firstActivity + '–' + c.lastActivity : '—', 'First / last', c.activityStatus || '', '', '', 'pc-times', false, true]
       ].forEach(function (x, i) {
-        var s = el('div', 'pc-stat' + (x[2] ? ' ' + x[2] : ''));
+        var s = el('div', 'pc-stat' + (x[2] ? ' ' + x[2] : '') + (x[7] ? ' pc-wide' : ''));
         var l = el('div', 'pc-lab');
         l.appendChild(el('span', null, x[1]));
-        // Info icon right after the label (boxes 4 and 5 of a row open the popup leftwards)
-        if (TIP_INFO[x[1]]) l.appendChild(infoTip(x[1], TIP_INFO[x[1]], i % 5 >= 3));
+        // Info icon right after the label (the last 2 boxes of a row open the popup leftwards)
+        if (TIP_INFO[x[1]]) l.appendChild(infoTip(x[1], TIP_INFO[x[1]], i < 6 ? i >= 4 : i >= 9));
         // x[6]: the note goes on a small grey line under the number (so it isn't cut off), else next to the label
         if (x[3] && !x[6]) l.appendChild(el('small', null, '· ' + x[3]));
         l.title = x[1] + (x[3] ? ' · ' + x[3] : '');
@@ -2563,6 +2614,7 @@
   var PROD_MODE = 'today';
   var PW_INFO = ['Each agent\u2019s average per working day: the finished weekdays (today once it\u2019s over at 20:00) they made calls ' +
     'or sent messages. Same rules as Today: activity 07:00 to 20:00 UK, gaps 09:00 to 17:30, downtime = gaps over 5 min. ' +
+    'Short calls = connected calls under 10 seconds as a % of connected calls (lower is better). ' +
     'Under each number: last week, Mon to Fri.', 'GHL call and message logs; contracts from ClickUp Empty Units and Coho'];
   function renderProdWeek(w) {
     var box = document.getElementById('prodWeek');
@@ -2582,11 +2634,16 @@
     var gapTxt = function (s) { return s >= 3600 ? durText(s) : mss(s); };
     var per = function (v) { return String(v); };
     // [field, format, higher is better]
-    var COLS = [['callsPerDay', fmt, true], ['talkPerDay', durText, true], ['avgCall', mss, true], ['avgGap', gapTxt, false],
-      ['downPerDay', durText, false], ['per100', per, true]];
+    var pct = function (v) { return v + '%'; };
+    var COLS = [['callsPerDay', fmt, true], ['talkPerDay', durText, true], ['avgCall', mss, true], ['shortPct', pct, false],
+      ['avgGap', gapTxt, false], ['downPerDay', durText, false], ['per100', per, true]];
     var wrap = el('div', 'lb-wrap'), tb = el('table', 'lb-table pw-table'), thead = el('thead'), hr = el('tr'), body = el('tbody');
-    [['Agent', ''], ['Calls a day', 'r'], ['Talk time a day', 'r'], ['Avg call', 'r'], ['Avg gap', 'r'], ['Downtime a day', 'r'],
-     ['Contracts per 100 calls', 'r']].forEach(function (x) { hr.appendChild(el('th', x[1] || null, x[0])); });
+    [['Agent', ''], ['Calls a day', 'r'], ['Talk time a day', 'r'], ['Avg call', 'r'], ['Short calls', 'r', true], ['Avg gap', 'r'],
+     ['Downtime a day', 'r'], ['Contracts per 100 calls', 'r']].forEach(function (x) {
+      var th = el('th', x[1] || null, x[0]);
+      if (x[2]) th.appendChild(infoTip(x[0], TIP_INFO[x[0]], false, 'tip-h'));
+      hr.appendChild(th);
+    });
     thead.appendChild(hr);
     (w.callers || []).forEach(function (c) {
       var tr = el('tr'), nm = el('td'), who = el('div', 'who');
@@ -2614,9 +2671,11 @@
     applyProdMode();
   }
   function applyProdMode() {
-    var wk = PROD_MODE === 'week';
+    var wk = PROD_MODE === 'week', w4 = PROD_MODE === 'weeks4';
     document.getElementById('prodWeek').style.display = wk ? '' : 'none';
-    ['prodKpis', 'prodGrid', 'prodFoot', 'prodDay'].forEach(function (id) { document.getElementById(id).style.display = wk ? 'none' : ''; });
+    document.getElementById('prod4').style.display = w4 ? '' : 'none';
+    ['prodKpis', 'prodGrid', 'prodFoot', 'prodDay'].forEach(function (id) { document.getElementById(id).style.display = wk || w4 ? 'none' : ''; });
+    if (w4) growProd4();
     document.querySelectorAll('#prodSeg button').forEach(function (b) {
       var on = b.getAttribute('data-v') === PROD_MODE;
       b.classList.toggle('on', on);
@@ -2630,6 +2689,168 @@
     PROD_MODE = b.getAttribute('data-v');
     applyProdMode();
   });
+  // Productivity > Last 4 weeks (data.productivity4, from Web.ts productivity4WeeksData): measure pills, a "What changed"
+  // strip (newest week vs the average of the 3 earlier weeks, per agent), then 4 week boxes 2x2, oldest top left, newest
+  // bottom right. One bar per agent, the same scale in all 4 boxes. A bar and its number are red when that agent is
+  // 30% or more worse than their own average of the earlier weeks (Short calls: 30% or more higher), else green.
+  var P4 = null, P4_METRIC = 'booked', P4_GROW = true;
+  var P4_M = {
+    booked: { label: 'Viewings booked', title: 'Viewings booked by agent', hint: 'Counted on the day the viewing was booked',
+      f: fmt, better: 1, tip: ['Viewings booked that week, counted on the day they were booked and credited to whoever booked them ' +
+        '(cancelled ones left out). Same rule as the scoreboard.', 'GHL viewing calendars'] },
+    calls: { label: 'Calls', title: 'Calls by agent', hint: 'Outbound and inbound', f: fmt, better: 1,
+      tip: ['Calls made and received that week (Monday to Sunday). Same rules as Productivity.', 'GHL call logs'] },
+    talk: { label: 'Talk time', title: 'Talk time by agent', hint: 'Time on connected calls', f: durText, better: 1,
+      tip: ['Total time on connected calls that week.', 'GHL call logs'] },
+    short: { label: 'Short calls', title: 'Short calls by agent (% of connected calls under 10 seconds)', hint: 'Lower is better',
+      f: function (v) { return v + '%'; }, better: -1, tip: TIP_INFO['Short calls'] },
+    avg: { label: 'Avg call', title: 'Average connected call by agent', hint: 'Talk time divided by connected calls', f: mss, better: 1,
+      tip: TIP_INFO['Avg call'] }
+  };
+  var P4_CHANGED_INFO = ['For each agent, the newest week against the average of the 3 weeks before it. The two biggest drops of ' +
+    '30% or more are shown in red (for Short calls, a rise). No viewings booked in any of the 4 weeks is shown in amber. ' +
+    'Otherwise Steady or Up, with viewings booked each week.',
+    'GHL call logs and viewing calendars'];
+  function p4Avg(vals) {
+    var v = vals.filter(function (x) { return x != null; });
+    return v.length ? v.reduce(function (t, x) { return t + x; }, 0) / v.length : null;
+  }
+  // How much worse v is than avg, as a share (0.3 = 30% worse); 0 when not worse or nothing to compare with
+  function p4Worse(key, v, avg) {
+    if (v == null || avg == null || avg <= 0) return 0;
+    var ch = (v - avg) / avg;
+    return P4_M[key].better > 0 ? Math.max(0, -ch) : Math.max(0, ch);
+  }
+  function p4Series(name, key) {
+    return P4.weeks.map(function (w) {
+      var a = (w.agents || []).filter(function (x) { return x.name === name; })[0];
+      return a ? a[key] : null;
+    });
+  }
+  // Per agent: up to 2 changes, the two biggest drops of 30% or more (red), e.g. "Viewings down 100% (4 to 0), talk time
+  // down 70% (1h 10m to 21m)". No viewings booked in any of the 4 weeks: "No viewings booked in 4 weeks" in amber (plus
+  // any drop). Otherwise Steady / Up with viewings each week. parts = [{ text, st: 'RED' / 'AMBER' / '' }]
+  var P4_SAY = { booked: 'viewings', calls: 'calls', talk: 'talk time', short: 'short calls', avg: 'avg call' };
+  function p4Change(name) {
+    var last = P4.weeks.length - 1, keys = ['booked', 'calls', 'talk', 'short', 'avg'];
+    var booked = p4Series(name, 'booked');
+    if (keys.every(function (k) { return p4Series(name, k)[last] == null; })) return { parts: [{ text: 'No data for ' + P4.weeks[last].label + ' yet.', st: '' }] };
+    if (booked.slice(0, last).every(function (x) { return x == null; })) return { parts: [{ text: 'Not enough weeks saved yet.', st: '' }] };
+    var drops = [];
+    keys.forEach(function (k) {
+      var s = p4Series(name, k), avg = p4Avg(s.slice(0, last)), w = p4Worse(k, s[last], avg);
+      if (w >= 0.3) drops.push({ k: k, w: w, avg: avg, v: s[last] });
+    });
+    drops.sort(function (a, b) { return b.w - a.w; });
+    drops = drops.slice(0, 2);
+    var noViewings = booked.every(function (x) { return x === 0; });
+    var bAvg = p4Avg(booked.slice(0, last)), bNow = booked[last];
+    var parts = [];
+    if (noViewings) parts.push({ text: 'No viewings booked in 4 weeks.', st: 'AMBER' });
+    if (drops.length) {
+      var t = drops.map(function (d) {
+        var m = P4_M[d.k], fa = m.f(Math.round(d.avg)), fv = m.f(d.v);
+        return d.k === 'short' ? P4_SAY[d.k] + ' up from ' + fa + ' to ' + fv
+          : P4_SAY[d.k] + ' down ' + Math.round(d.w * 100) + '% (' + fa + ' to ' + fv + ')';
+      }).join(', ');
+      var hasB = drops.some(function (d) { return d.k === 'booked'; });
+      if (!hasB && !noViewings && bAvg != null && bNow != null) t += ', viewings ' + Math.round(bAvg) + ' to ' + bNow;
+      parts.push({ text: t.charAt(0).toUpperCase() + t.slice(1) + '.', st: 'RED' });
+    }
+    if (parts.length) return { parts: parts };
+    var list = booked.map(function (x) { return x == null ? '—' : x; }).join(', ');
+    var up = bNow != null && bAvg != null && (bAvg > 0 ? bNow >= bAvg * 1.3 : bNow > 0);
+    var every = up && booked.every(function (x, i) { return x != null && (!i || x >= booked[i - 1]); }) && bNow > booked[0];
+    return { parts: [{ text: (every ? 'Up every week' : up ? 'Up' : 'Steady') + ': viewings ' + list + '.', st: '' }] };
+  }
+  function renderProd4(d) {
+    if (d) P4 = d;
+    var box = document.getElementById('prod4');
+    box.textContent = '';
+    if (!P4 || !P4.weeks || !P4.weeks.length) {
+      box.appendChild(el('div', 'card empty', 'No data yet: it fills in hourly.'));
+      return;
+    }
+    // Measure pills
+    var pills = el('div', 'p4-pills');
+    pills.setAttribute('role', 'group');
+    pills.setAttribute('aria-label', 'Measure');
+    Object.keys(P4_M).forEach(function (k) {
+      var b = el('button', k === P4_METRIC ? 'on' : null, P4_M[k].label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', k === P4_METRIC ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (k === P4_METRIC) return;
+        P4_METRIC = k;
+        P4_GROW = true;
+        renderProd4();
+        growProd4();
+      });
+      pills.appendChild(b);
+    });
+    // What changed
+    var names = (P4.weeks[0].agents || []).map(function (a) { return a.name; });
+    var chCard = el('div', 'card'), chHead = el('div', 'card-head'), chH = el('h3', null, 'What changed');
+    chH.appendChild(infoTip('What changed', P4_CHANGED_INFO, false, 'tip-h'));
+    chHead.append(chH, el('span', 'head-note', P4.weeks[P4.weeks.length - 1].label + ' vs the 3 weeks before'));
+    var chGrid = el('div', 'p4-changes');
+    names.forEach(function (n) {
+      var c = p4Change(n);
+      var red = c.parts.some(function (x) { return x.st === 'RED'; }), amber = c.parts.some(function (x) { return x.st === 'AMBER'; });
+      var b = el('div', 'p4-ch' + (red ? ' bad' : amber ? ' warn' : ''));
+      b.appendChild(el('b', null, n));
+      c.parts.forEach(function (x) { b.appendChild(el('span', x.st || null, x.text)); });
+      chGrid.appendChild(b);
+    });
+    chCard.append(chHead, chGrid);
+    // Title for the chosen measure
+    var m = P4_M[P4_METRIC], head = el('div', 'p4-head'), h = el('h3', null, m.title);
+    h.appendChild(infoTip(m.label, m.tip, false, 'tip-h'));
+    head.append(h, el('span', null, m.hint));
+    // Week boxes, one scale for all 4
+    var max = 0;
+    P4.weeks.forEach(function (w) { (w.agents || []).forEach(function (a) { if (a[P4_METRIC] > max) max = a[P4_METRIC]; }); });
+    var grid = el('div', 'p4-grid');
+    P4.weeks.forEach(function (w, i) {
+      var card = el('div', 'card p4-week'), ch = el('div', 'card-head');
+      ch.append(el('h3', null, w.label), el('span', 'head-note', w.dates));
+      card.appendChild(ch);
+      (w.agents || []).forEach(function (a) {
+        var v = a[P4_METRIC], avg = p4Avg(p4Series(a.name, P4_METRIC).slice(0, i));
+        var bad = p4Worse(P4_METRIC, v, avg) >= 0.3, st = bad ? 'RED' : 'GREEN';
+        var row = el('div', 'p4-row'), track = el('div', 'p4-track');
+        var bar = el('span', 'p4-bar ' + st);
+        var pctW = v == null || !max ? 0 : Math.max(v ? 1 : 0, v / max * 80);
+        bar.setAttribute('data-w', pctW + '%');
+        bar.style.width = P4_GROW ? '0' : pctW + '%';
+        var num = el('b', bad ? 'RED' : null, v == null ? '—' : m.f(v));
+        num.title = a.name + ', ' + w.label + ': ' + (v == null ? 'no data' : m.f(v)) +
+          (avg != null && v != null ? ' (earlier weeks average ' + m.f(Math.round(avg)) + ')' : '');
+        track.append(bar, num);
+        row.append(el('span', null, a.name), track);
+        row.title = num.title;
+        card.appendChild(row);
+      });
+      if (w.missing > 0) card.appendChild(el('div', 'p4-miss', w.missing + (w.missing === 1 ? ' day' : ' days') + ' not saved yet (fills in hourly)'));
+      grid.appendChild(card);
+    });
+    box.append(pills, chCard, head, grid, el('div', 'card-note',
+      'Red = 30% or more worse than that agent’s average of the earlier weeks (Short calls: 30% or more higher). ' +
+      'Weeks run Monday to Sunday, UK time; the newest is bottom right.'));
+    if (!P4_GROW) return;
+    if (PROD_MODE === 'weeks4' && !document.getElementById('screen-prod').hidden) growProd4();
+  }
+  // Bars grow from 0 once, when the view is shown or the measure changes (not on the 5-minute refreshes);
+  // straight to size with reduced motion
+  function growProd4() {
+    if (!P4_GROW) return;
+    var bars = document.querySelectorAll('#prod4 .p4-bar');
+    if (!bars.length) return;
+    P4_GROW = false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var go = function () { bars.forEach(function (b) { b.style.width = b.getAttribute('data-w'); }); };
+    if (reduce) go(); else requestAnimationFrame(function () { requestAnimationFrame(go); });
+  }
   // Timeline bar 07:00-20:00 with a white line at "now" while the day is on
   function timeline(segs, now, marks) {
     var w = el('div'), bar = el('div', 'tl-bar');
@@ -2672,13 +2893,25 @@
     grid.style.setProperty('--pr-off', (grid.getBoundingClientRect().top + window.scrollY + footH + MAIN_PAD_BOTTOM) + 'px');
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fitProductivity); });
-  // Empty room row: name (red when there's no advert), "No advert" pill, days empty. Opens the ClickUp task.
+  // Empty room row: name (red when there's no advert), where it's live ("SpareRoom" / "OpenRent" tags from the portal
+  // check, "Not checked" in grey when there's no recent check), "No advert" pill, days empty. Opens the ClickUp task.
   function emptyRoomRow(x) {
     var name = String(x.name || '');
     var r = el(x.url ? 'a' : 'div', 'row row-trim');
     if (x.url) { r.href = x.url; r.target = '_blank'; r.rel = 'noopener'; }
-    var l = el('div', 'row-l' + (x.advert ? '' : ' RED'), name);
+    // Where it's live (portal check) on a small line under the name: "SpareRoom" / "OpenRent", or grey "Not checked"
+    var tags = (x.liveOn || []).map(function (p) { return el('span', 'ad-tag', p); });
+    if (x.checked === false) tags.push(el('span', 'ad-tag muted', 'Not checked'));
+    var l = el('div', 'row-l' + (x.advert ? '' : ' RED') + (tags.length ? ' has-tags' : ''));
+    if (tags.length) {
+      var tl = el('div', 'ad-tags');
+      tags.forEach(function (t) { tl.appendChild(t); });
+      l.append(el('div', 'row-name', name), tl);
+    } else l.textContent = name;
     l.title = name;
+    // Hover: why it counts or not ("Check 2026-12-06 22:00: SpareRoom, OpenRent live", "No check in the last 3 days ...")
+    if (x.advertStatus || x.advertFrom) r.title = name + ' | ' + (x.advertFrom ? 'Advert from: ' +
+      (x.advertFrom === 'check' ? 'portal check' : 'old rule (status / ticks)') + ' | ' : '') + (x.advertStatus || '');
     var right = el('div', 'row-r');
     if (!x.advert) right.appendChild(el('span', 'pill RED', 'No advert'));
     // days = since the room most recently went into NEW (ClickUp time in status)
