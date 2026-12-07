@@ -146,6 +146,9 @@
   .kpi-n { margin-top:6px; font-size:30px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
   .kpi-n small { font-size:15px; font-weight:400; color:var(--muted); }
   .kpi-note { margin-top:4px; font-size:12px; color:#8A8F98; }
+  /* A "this week" number whose tab is still from last week: "—" and a small grey "updating" */
+  .kpi-upd { margin-top:4px; font-size:12px; color:var(--muted); }
+  .f-upd { color:var(--muted); font-weight:400; }
   .kpi-pct { margin-top:2px; font-size:15px; color:var(--muted); }
   .kpi-pct.GREEN, .kpi-pct.AMBER, .kpi-pct.RED { color:var(--s-tx); font-weight:700; }
   .kpi-pct .kpi-pend { margin-left:6px; color:#8A8F98; font-size:12px; font-weight:400; }   /* "· 1 pending" beside the % */
@@ -535,6 +538,7 @@
   .lb-lead-who b { display:block; font-size:24px; line-height:1.1; }
   .lb-lead-who span { color:var(--muted); font-size:14px; }
   .lb-lead-pts { color:#FFD66B !important; font-weight:700; }
+  .lb-zero { margin:0 0 8px; color:var(--muted); font-size:12px; }   /* League: "No points yet this week" */
   .lb-gap { margin-top:10px; color:var(--label); font-size:14px; }
   .lb-rest { margin-top:8px; font-size:13px; color:var(--label); }
   .lb-rest div { display:flex; justify-content:space-between; padding:3px 0; }
@@ -1185,8 +1189,8 @@
     return box;
   }
   // Follow-up within 24h of viewings held: "6 of 7", the % under it with grey "· 1 pending" beside it (pending not counted yet)
-  function followUpKpi(f) {
-    if (!f) return kpi('Follow-up within 24h', '—');
+  function followUpKpi(f, upd) {
+    if (!f) return withUpd(kpi('Follow-up within 24h', '—'), upd);
     var due = f.done + f.missed, pct = due ? Math.round(f.done / due * 100) : null;
     var st = pct === null ? '' : pct >= 100 ? 'GREEN' : pct >= 70 ? 'AMBER' : 'RED';
     var box = kpi('Follow-up within 24h', due ? fmt(f.done) : '—', due ? ' of ' + fmt(due) : null, st);
@@ -1198,6 +1202,8 @@
     } else box.appendChild(el('div', 'kpi-note', 'None due yet' + (pend ? ' · ' + pend : '')));
     return box;
   }
+  // Which "this week" tabs are still from last week: { pipeline, followUp } (data.updating, Web.ts getScreen1Data)
+  var UPD = {};
   // Info icon for a Lettings team box title: [what it counts, where from]
   var KPI_INFO = {
     'Calls': ['All calls this week, Mon 00:00 UK to now.', 'GHL call logs'],
@@ -1359,6 +1365,8 @@
     box.append(el('div', 'kpi-l', label), n);
     return box;
   }
+  // Small grey "updating" under a box whose number isn't worked out for this week yet (data.updating, Web.ts)
+  function withUpd(box, on) { if (on) box.appendChild(el('div', 'kpi-upd', 'updating')); return box; }
   // Red count pill in the side menu, hidden when 0
   function setBadge(id, n) {
     var b = document.getElementById(id);
@@ -1462,7 +1470,7 @@
     var cc = data.callerContracts;
     document.getElementById('funnelNote').textContent = (cc
       ? 'Contracts by caller: ' + fmt(cc.linked) + ' linked, ' + fmt(cc.notLinked) + ' not linked'
-      : 'Contracts by caller: not loaded yet') + ' · Holding deposits by caller: in progress';
+      : UPD.pipeline ? 'Contracts by caller: updating' : 'Contracts by caller: not loaded yet') + ' · Holding deposits by caller: in progress';
     var box = document.getElementById('funnel');
     box.textContent = '';
     var t = data.viewingsTurnedUp || {};
@@ -1491,6 +1499,8 @@
           fmt(fu.done) + ' of ' + fmt(fu.done + fu.missed) + ' within 24h (' + fpct + '%)'));
       }
       if (i === 2 && fu && fu.pending) l.append(' · ' + fmt(fu.pending) + ' pending');
+      // Tab still from last week: "—" and a grey "updating"
+      if (x[1] == null && ((i === 2 && UPD.followUp) || (i >= 3 && UPD.pipeline))) l.append(' · ', el('span', 'f-upd', 'updating'));
       st.append(bar, l);
       f.appendChild(st);
     });
@@ -1510,9 +1520,10 @@
     var ct = data.contractsSigned;
     [['Calls to viewings booked', pc(c.callsToBooked), n(data.viewingsBooked) + ' of ' + fmt(calls) + ' calls'],
      ['Booked to turned up', pc(c.bookedToTurnedUp), n(t.up) + ' of ' + n(data.viewingsBooked) + ' booked'],
-     ['Turned up to holding deposit', pc(c.turnedUpToDeposit), n(data.holdingDeposits) + ' of ' + n(t.up) + ' turned up'],
+     ['Turned up to holding deposit', pc(c.turnedUpToDeposit),
+       typeof data.holdingDeposits !== 'number' && UPD.pipeline ? 'updating' : n(data.holdingDeposits) + ' of ' + n(t.up) + ' turned up'],
      ['Contracts per 100 calls', typeof c.contractsPer100Calls === 'number' ? String(c.contractsPer100Calls) : '—',
-       n(ct) + (ct === 1 ? ' contract, ' : ' contracts, ') + fmt(calls) + ' calls']
+       typeof ct !== 'number' && UPD.pipeline ? 'updating' : n(ct) + (ct === 1 ? ' contract, ' : ' contracts, ') + fmt(calls) + ' calls']
     ].forEach(function (x) {
       var d = el('div');
       d.title = x[0] + ': ' + x[1] + ' (' + x[2] + ')';
@@ -1588,18 +1599,19 @@
     soon.appendChild(el('div', 'kpi-note', 'Connecting Google reviews'));
     // Each box compares this week to yesterday with last week to the same weekday (data.trend, from the daily report)
     var tr = data.trend;
+    UPD = data.updating || {};
     LISTS.hd = data.hdList || null;
     LISTS.contracts = data.contractsList || null;
     kp.append(
       withInfo(withTrend(kpi('Calls', fmt(sumWeek)), 'calls', tr)),
       withInfo(withTrend(viewingsKpi(data), 'viewingsBooked', tr)),
       withInfo(withTrend(turnedUpKpi(data), 'turnedUp', tr)),
-      withInfo(followUpKpi(data.followUp)),
+      withInfo(followUpKpi(data.followUp, UPD.followUp)),
       // Team totals from ClickUp "Empty Units"; plain numbers, no status colour yet. "View list ›" opens the rooms.
-      withList(withInfo(withTrend(kpi('Holding deposits', typeof data.holdingDeposits === 'number' ? fmt(data.holdingDeposits) : '—'),
-        'holdingDeposits', tr)), 'hd'),
-      withList(withInfo(withTrend(kpi('Contracts signed', typeof data.contractsSigned === 'number' ? fmt(data.contractsSigned) : '—'),
-        'contractsSigned', tr), true), 'contracts'),
+      withList(withInfo(withUpd(withTrend(kpi('Holding deposits', typeof data.holdingDeposits === 'number' ? fmt(data.holdingDeposits) : '—'),
+        'holdingDeposits', tr), typeof data.holdingDeposits !== 'number' && UPD.pipeline)), 'hd'),
+      withList(withInfo(withUpd(withTrend(kpi('Contracts signed', typeof data.contractsSigned === 'number' ? fmt(data.contractsSigned) : '—'),
+        'contractsSigned', tr), typeof data.contractsSigned !== 'number' && UPD.pipeline), true), 'contracts'),
       withInfo(soon, true)
     );
 
@@ -1662,7 +1674,8 @@
       var pct = parseInt(act.week, 10), of = /\((.+)\)/.exec(act.week);
       var left = el('div');
       left.appendChild(ring(isNaN(pct) ? 0 : pct, act.status, isNaN(pct) ? '—' : pct + '%', 'target ' + (act.target || '95%')));
-      left.appendChild(el('div', 'ring-cap', of ? of[1] + ' jobs within 2 hrs' : isNaN(pct) ? act.week : ''));
+      left.appendChild(el('div', 'ring-cap' + (act.updating ? ' f-upd' : ''),
+        act.updating ? 'updating' : of ? of[1] + ' jobs within 2 hrs' : isNaN(pct) ? act.week : ''));
       body.appendChild(left);
     }
     var list = el('div', 'person-rows');
@@ -1719,6 +1732,7 @@
       t.appendChild(el('b', null, m.measure));
       var tg = el('div', null, 'Target '); tg.appendChild(el('b', null, m.target || '—'));
       var wk = el('div', null, 'This week '); wk.appendChild(el('b', null, m.week));
+      if (m.updating) wk.append(' ', el('span', 'f-upd', 'updating'));
       t.append(tg, wk);
       r.append(ring(m.pct, m.status, m.pct == null ? '—' : m.pct + '%'), t);
       body.appendChild(r);
@@ -2263,6 +2277,7 @@
   }
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lbPlayed = false, lbFaded = false;
+  var LB_LASTWIN = false, LB_DONE = false;   // the winner card is showing last week's winner (start of the week, no points yet)
   // Tab opens: points count up (1 second), league bars grow, and the winner gets a 3-second confetti burst.
   // Not on the 5-minute data refreshes, and nothing at all with reduced motion.
   function playLeaderboard() {
@@ -2287,7 +2302,7 @@
     setTimeout(function () {
       nodes.forEach(function (n) { n.textContent = pts(Number(n.getAttribute('data-to'))) + n.getAttribute('data-suffix'); });
     }, 1100);
-    if (LB.showWinner) confetti(document.getElementById('lbLead'));
+    if (LB_DONE || LB_LASTWIN) confetti(document.getElementById('lbLead'));
   }
   function confetti(card) {
     var box = el('div', 'lb-confetti');
@@ -2316,29 +2331,39 @@
       lead.appendChild(el('div', 'empty', 'No callers set up yet.'));
       return;
     }
-    var L = lb.leader, S = lb.second, done = !!lb.showWinner;
-    var top = done ? { name: lb.showWinner.winner, points: lb.showWinner.points } : L;
+    // done: this week's winner is saved (Fri 5pm to Sunday). On Monday showWinner is last week's winner: shown below as
+    // "Last week's winner", the same as any time this week before someone has points.
+    var L = lb.leader, S = lb.second, done = !!lb.showWinner && lb.showWinner.week === lb.weekStart;
+    // Start of the week: until someone has points, the card shows last week's winner (with confetti), not a 0-point leader
+    var noPts = !lb.callers.some(function (c) { return c.points > 0; });
+    var lastW = done ? null : noPts && lb.lastWeekWinner ? lb.lastWeekWinner
+      : lb.showWinner ? lb.showWinner : null;
+    LB_LASTWIN = !!lastW;
+    LB_DONE = done;
+    var top = done ? { name: lb.showWinner.winner, points: lb.showWinner.points }
+      : lastW ? { name: lastW.winner, points: lastW.points } : L;
 
     // Banner (Overview > Today)
     banner.hidden = false;
     var first = el('span');
-    first.append(icon('trophy', 'lb-bi'), (done ? 'This week\'s winner: ' : 'Leading this week: '), el('b', null, top.name),
-      ' · ' + pts(top.points) + ' pts');
-    if (!done && S) first.appendChild(el('span', 'lb-dim', ' · ' + S.name + ' 2nd (' + pts(S.points) + ')'));
+    first.append(icon('trophy', 'lb-bi'), (done ? 'This week\'s winner: ' : lastW ? 'Last week\'s winner: ' : 'Leading this week: '),
+      el('b', null, top.name), ' · ' + pts(top.points) + ' pts');
+    if (!done && !noPts && S) first.appendChild(el('span', 'lb-dim', ' · ' + S.name + ' 2nd (' + pts(S.points) + ')'));
     banner.append(first, el('span', 'lb-dim', '·'),
       el('span', 'lb-dim', done ? 'Salesperson of the Week' : lb.closed ? 'Week closed, saving the winner…' : 'Winner Fri 5:00pm'));
     banner.appendChild(el('span', 'lb-link', 'See leaderboard ›'));
 
     // Leading this week
     var lh = el('div', 'lb-lead-l');
-    lh.append(icon('trophy', 'lb-glow'), done ? 'This week\'s winner: ' + top.name : 'Leading this week');
+    lh.append(icon('trophy', 'lb-glow'), done ? 'This week\'s winner: ' + top.name : lastW ? 'Last week\'s winner' : 'Leading this week');
     lead.appendChild(lh);
     var who = el('div', 'lb-lead-who'), t = el('div');
     t.append(el('b', null, top.name), countUp(el('span', 'lb-lead-pts'), top.points, ' pts'));
     if (!lbFaded) { lbFaded = true; fadeUpOnce([t]); }
     who.append(avatarEl(top.name), t);
     lead.appendChild(who);
-    if (!done && S) {
+    if (!done && noPts) lead.appendChild(el('div', 'lb-gap', 'No points yet this week'));
+    else if (!done && S) {
       var gap = Math.round((L.points - S.points) * 10) / 10;
       lead.appendChild(el('div', 'lb-gap', gap > 0 ? pts(gap) + ' pts ahead of ' + S.name + ' (' + pts(S.points) + ')'
         : 'Level with ' + S.name + ' (' + pts(S.points) + ')'));
@@ -2362,12 +2387,15 @@
     // Weekly awards: [icon, title, who so far, prize]
     var aw = document.getElementById('lbAwards');
     var A = lb.activity, I = lb.improved;
-    [['trophy', 'Salesperson of the Week', top.name + ' · ' + pts(top.points) + ' pts' + (done ? '' : ' so far'), '£25', true, 'most points'],
+    // An award with nothing to show yet (0 points, 0 calls) shows "—"
+    var sales = done ? top.name + ' · ' + pts(top.points) + ' pts' : noPts ? '—' : L.name + ' · ' + pts(L.points) + ' pts so far';
+    var actOk = !!(A && A.calls > 0), impOk = !!(I && !noPts && I.up !== 0);
+    [['trophy', 'Salesperson of the Week', sales, '£25', sales !== '—', 'most points'],
      // Top Closer = most holding deposits: "In progress" until deposits are linked to callers
      ['key', 'Top Closer', 'In progress', '£10', false, 'most holding deposits', 'Most holding deposits'],
-     ['phone', 'Activity Champion', A ? A.name + ' · ' + fmt(A.calls) + ' calls' : '—', '£5', !!A, 'most outbound calls'],
-     ['trend', 'Most Improved', I ? I.name + ' · ' + (I.up >= 0 ? '+' : '') + pts(I.up) + ' pts on ' + pts(I.avg)
-       : 'From week 4', '', !!I, 'vs own 4-week average']
+     ['phone', 'Activity Champion', actOk ? A.name + ' · ' + fmt(A.calls) + ' calls' : '—', '£5', actOk, 'most outbound calls'],
+     ['trend', 'Most Improved', impOk ? I.name + ' · ' + (I.up >= 0 ? '+' : '') + pts(I.up) + ' pts on ' + pts(I.avg)
+       : I ? '—' : 'From week 4', '', impOk, 'vs own 4-week average']
     ].forEach(function (x) {
       var r = el('div', 'lb-award'), tt = el('div', 'lb-award-t');
       tt.appendChild(el('b', null, x[1]));
@@ -2431,16 +2459,23 @@
     });
     if (!list.length) { wrap.appendChild(el('div', 'empty', month ? 'This month isn\u2019t loaded yet.' : 'No callers set up yet.')); return; }
     var max = list.reduce(function (mx, c) { return Math.max(mx, c.points); }, 0) || 1;
+    // Everyone on 0 points (start of the week or month): no ranks or medals, callers A to Z, a grey note
+    var zero = !list.some(function (c) { return c.points > 0; });
+    if (zero) {
+      list = list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      wrap.appendChild(el('div', 'lb-zero', month ? 'No points yet this month' : 'No points yet this week'));
+    }
     var tb = el('table', 'lb-table'), thead = el('thead'), hr = el('tr'), body = el('tbody');
     [['#', ''], ['Caller', ''], ['Points', ''], ['Calls', 'r'], ['Booked', 'r'], ['Attended', 'r'], ['Deposits', 'r'],
      ['Contracts', 'r'], [month ? 'Weeks won' : 'Reviews', 'r'], ['Avg call', 'r']].forEach(function (h) { hr.appendChild(el('th', h[1] || null, h[0])); });
     thead.appendChild(hr);
     list.forEach(function (c, i) {
       var tr = el('tr');
-      var rk = el('td'); rk.appendChild(el('span', 'lb-rank' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)));
+      var rk = el('td');
+      if (!zero) rk.appendChild(el('span', 'lb-rank' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)));
       var nm = el('td'), w = el('div', 'who'); w.append(avatarEl(c.name), c.name); nm.appendChild(w);
       // Places moved since the last saved rank (data from Web.ts leaderboardData): ▲1 green, ▼1 red, nothing for 0
-      if (typeof c.move === 'number' && c.move !== 0) {
+      if (!zero && typeof c.move === 'number' && c.move !== 0) {
         var mv = el('span', 'lb-move ' + (c.move > 0 ? 'up' : 'down'), (c.move > 0 ? '▲' : '▼') + Math.abs(c.move));
         mv.title = (c.move > 0 ? 'Up ' : 'Down ') + Math.abs(c.move) + (Math.abs(c.move) === 1 ? ' place' : ' places') + ' since yesterday';
         w.appendChild(mv);
@@ -2619,12 +2654,14 @@
   function renderProdWeek(w) {
     var box = document.getElementById('prodWeek');
     box.textContent = '';
-    var head = el('div', 'card-head'), h = el('h3', null, 'Each agent, this week vs last week');
+    // w.shifted: no finished day this week yet (Monday until 20:00), so last week against the week before
+    var sh = !!(w && w.shifted);
+    var head = el('div', 'card-head'), h = el('h3', null, sh ? 'Each agent, last week vs the week before' : 'Each agent, this week vs last week');
     h.appendChild(infoTip('This week vs last', PW_INFO, false, 'tip-h'));
     head.appendChild(h);
     var n = w ? w.daysThisWeek : 0;
     if (w) head.appendChild(el('span', 'head-note', n ? 'Per working day · ' + n + (n === 1 ? ' finished day' : ' finished days') + ' this week'
-      : 'No finished day yet this week'));
+      : 'Last week vs the week before · this week from Monday 8pm'));
     box.appendChild(head);
     if (!w) {
       box.appendChild(el('div', 'empty', 'No data yet: it fills in hourly.'));
@@ -2658,16 +2695,16 @@
           var a = col[1](now), b = col[1](last), same = a === b, better = col[2] ? now > last : now < last;
           var cmp = el('span', 'pw-cmp');
           cmp.append(el('i', same ? null : better ? 'GREEN' : 'RED', same ? '=' : now > last ? '▲' : '▼'), (same ? ' ' : ' from ') + b);
-          cmp.title = 'Last week ' + b + (same ? ' (the same)' : better ? ' (better now)' : ' (worse now)');
+          cmp.title = (sh ? 'The week before ' : 'Last week ') + b + (same ? ' (the same)' : better ? ' (better now)' : ' (worse now)');
           td.appendChild(cmp);
-        } else if (now != null && !c.last) td.appendChild(el('span', 'pw-cmp', 'No last week'));
+        } else if (now != null && !c.last) td.appendChild(el('span', 'pw-cmp', sh ? 'No week before' : 'No last week'));
         tr.appendChild(td);
       });
       body.appendChild(tr);
     });
     tb.append(thead, body);
     wrap.appendChild(tb);
-    box.append(wrap, el('div', 'card-note', 'Last week\u2019s numbers in grey after the arrow · ▲ up · ▼ down · green better · red worse · = same'));
+    box.append(wrap, el('div', 'card-note', (sh ? 'The week before\u2019s' : 'Last week\u2019s') + ' numbers in grey after the arrow · ▲ up · ▼ down · green better · red worse · = same'));
     applyProdMode();
   }
   function applyProdMode() {
@@ -2988,7 +3025,9 @@
       withTip(withNote(kpi('Avg time to sign', d.avgDays === null ? '—' : d.avgDays + ' days', null,
         d.avgDays === null ? '' : d.avgDays <= 10 ? 'GREEN' : d.avgDays <= 15 ? 'AMBER' : 'RED'), 'From HD, last 30 days')),
       withTip(withNote(kpi('Overdue', fmt(d.overdue), null, d.overdue ? 'RED' : 'GREEN'), 'Live, over 10 days')),
-      withTip(withNote(kpi('Signed this week', fmt(d.signedThisWeek)), 'Contracts since Monday')),
+      // null while the pipeline tab is still from last week: "—" and a grey "updating"
+      withTip(d.signedThisWeek == null ? withUpd(kpi('Signed this week', '—'), true)
+        : withNote(kpi('Signed this week', fmt(d.signedThisWeek)), 'Contracts since Monday')),
       start24Box(d.start24),
       withTip(withNote(kpi('Extensions', '–'), 'In progress'), true),
       withTip(withNote(kpi('Closed this week', fmt(d.closedThisWeek)), 'Fell through after HD'), true)
