@@ -23,15 +23,13 @@
   button { font:inherit; }
   button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-  /* Status colours: set on the element that shows them (pill, number, bar) */
   .RED   { --s-bg:var(--red-bg);   --s-tx:var(--red-tx);   --s-fill:var(--red); }
   .AMBER { --s-bg:var(--amber-bg); --s-tx:var(--amber-tx); --s-fill:var(--amber); }
   .GREEN { --s-bg:var(--green-bg); --s-tx:var(--green-tx); --s-fill:var(--green); }
   .OFF, .N { --s-bg:var(--off-bg); --s-tx:var(--off-tx); --s-fill:var(--off); }
 
-  /* App shell: side menu on a laptop, top bar on a phone (same element) */
   .app { display:flex; min-height:100vh; }
-  .side { position:sticky; top:0; flex:none; width:220px; height:100vh; display:flex; flex-direction:column; gap:22px;
+  .side { position:sticky; top:0; flex:none; width:260px; height:100vh; display:flex; flex-direction:column; gap:22px;
           padding:22px 16px; background:var(--side); border-right:1px solid var(--line); }
   .brand { display:flex; align-items:center; gap:10px; min-width:0; }
   .logo { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:9px; background:var(--accent);
@@ -39,7 +37,6 @@
   .brand-t { min-width:0; line-height:1.2; }
   .brand-t b { display:block; font-size:15px; }
   .brand-t small { display:block; color:var(--muted); font-size:12px; }
-  /* "In progress" pill under the brand (SHOW_IN_PROGRESS): hover on a laptop, tap on a phone shows the box */
   .wip { position:relative; display:inline-block; margin-top:7px; }
   .wip[hidden] { display:none; }
   .wip-pill { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border:1px solid #4A3818; border-radius:999px;
@@ -57,10 +54,60 @@
   .tab:hover { background:#1D1F23; }
   .tab.on { background:var(--on-bg); color:var(--on-tx); }
   .tab svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  /* Small red count pill on the right of a menu item (hidden when 0) */
   .badge { margin-left:auto; padding:2px 7px; border-radius:999px; background:#3A1C1C; color:#FF8A80;
            font-size:11px; font-weight:700; line-height:1.3; text-align:center; }
   .badge[hidden] { display:none; }
+  .nav-label { margin:16px 12px 4px; color:#7D828C; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .nav > .nav-label:first-child { margin-top:0; }
+  .nav-grp-btn { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:10px;
+                 background:none; color:var(--label); font-family:inherit; font-size:15px; font-weight:700; text-align:left; cursor:pointer; }
+  .nav-grp-btn:hover { background:#1D1F23; }
+  .nav-grp-btn.on { color:var(--on-tx); }
+  .nav-grp-btn svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .nav-grp-btn .grp-arrow { width:16px; height:16px; margin-left:auto; stroke-width:2.2; transition:transform .15s; }
+  .nav-grp-btn[aria-expanded="true"] .grp-arrow { transform:rotate(180deg); }
+  .tab-lt { display:none; }
+  .subnav { display:flex; flex-direction:column; gap:2px; margin:0 0 4px 21px; padding-left:8px; border-left:1px solid var(--line); }
+  .subnav[hidden] { display:none; }
+  .sub { position:relative; display:flex; align-items:center; gap:10px; min-height:40px; padding:6px 10px; border:0; border-radius:10px;
+         background:none; color:var(--label); font-size:14px; font-weight:700; line-height:1.25; text-align:left; cursor:pointer; }
+  .sub:hover { background:#1D1F23; }
+  .sub.on { background:var(--on-bg); color:var(--on-tx); }
+  .sub.on::before { content:''; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:0 3px 3px 0; background:var(--accent); }
+  .sub svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .topbar { display:none; }
+  .side-toggle { display:flex; align-items:center; gap:12px; min-height:40px; margin-top:auto; padding:0 12px; border:0; border-radius:10px;
+                 background:none; color:var(--muted); font-size:13px; font-weight:700; text-align:left; white-space:nowrap; cursor:pointer; }
+  .side-toggle:hover { background:#1D1F23; color:var(--text); }
+  .side-toggle svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  @media (min-width:761px) {
+    .main { margin-top:60px; }
+    .side { z-index:32; padding-top:0; gap:20px; }
+    .brand { flex:none; height:60px; margin:0 -16px; padding:0 20px; border-bottom:1px solid var(--line); }
+    .logo { width:32px; height:32px; font-size:12px; }
+    .wip { position:fixed; top:18px; left:324px; z-index:31; margin-top:0; }
+    .topbar { position:fixed; top:0; left:260px; right:0; z-index:30; height:60px; display:flex; align-items:center; padding:0 16px;
+              background:var(--side); border-bottom:1px solid var(--line); }
+    .topbar .side-toggle { width:36px; height:36px; min-height:0; margin:0; padding:0; justify-content:center; border-radius:8px; }
+    .topbar .side-toggle svg { width:20px; height:20px; }
+    body.side-mini .topbar { left:72px; }
+    body.side-mini .wip { left:136px; }
+    body.side-mini .brand { margin:0 -12px; }
+    body.side-mini .brand-t b, body.side-mini .brand-t small { display:none; }
+    .page-head .metas { position:fixed; top:12px; right:20px; z-index:31; }
+    body.side-mini .side { width:72px; padding:0 12px 22px; }
+    body.side-mini .nav-label, body.side-mini .nav-grp-btn { display:none; }
+    body.side-mini .subnav, body.side-mini .subnav[hidden] { margin:0; border-left:0; }
+    body.side-mini .tab, body.side-mini .sub { position:relative; justify-content:center; gap:0; padding:0; font-size:0; }
+    .nav-fly { position:relative; }
+    body.side-mini .tab-lt { display:flex; width:100%; }
+    body.side-mini .subnav, body.side-mini .subnav[hidden] { display:none; position:absolute; left:calc(100% + 12px); top:0; z-index:40; width:250px;
+      padding:6px; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+    body.side-mini .nav-fly:hover .subnav, body.side-mini .nav-fly:focus-within .subnav { display:flex; }
+    body.side-mini .subnav::before { content:''; position:absolute; left:-14px; top:0; bottom:0; width:14px; }
+    body.side-mini .subnav .sub { justify-content:flex-start; gap:12px; padding:6px 12px; font-size:14px; }
+    body.side-mini .badge { position:absolute; top:3px; right:2px; margin:0; padding:1px 5px; font-size:10px; }
+  }
   .metas { flex:none; min-width:0; max-width:100%; }
   .meta { display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--border); border-radius:999px;
           color:var(--muted); font-size:13px; min-width:0; }
@@ -74,9 +121,10 @@
   .page-t { min-width:0; }
   .page-head h1 { margin:0; font-size:26px; font-weight:700; line-height:1.2; }
   .page-head p { margin:6px 0 0; color:var(--muted); }
+  .page-eyebrow { display:block; margin-bottom:2px; color:var(--muted); font-size:13px; font-weight:700; }
+  .page-eyebrow[hidden], .t-ph { display:none; }
+  @media (min-width:761px) { body.side-sub #tabrow { display:none; } }
 
-  /* Page tabs: text tabs under the page title, green underline on the active one */
-  /* Tab row: tabs on the left, extra controls (History's Day picker) on the right, one line under both */
   .tabrow { display:flex; align-items:flex-end; gap:12px 20px; margin:-6px 0 22px; box-shadow:inset 0 -1px 0 var(--line); }
   .tabrow[hidden], .tab-extra[hidden] { display:none; }
   .tab-extra { flex:none; margin-left:auto; padding-bottom:8px; }
@@ -99,7 +147,6 @@
     .brand-t { display:flex; align-items:center; gap:8px; }
     .wip { margin-top:0; }
     .wip-box { width:min(260px, calc(100vw - 32px)); }
-    /* On a phone the "Updated" time sits in the top bar, right of "Scoreboard" */
     .page-head .metas { position:absolute; top:19px; right:16px; max-width:calc(100% - 170px); }
     .app.has-wip .page-head .metas { max-width:calc(100% - 255px); }
     .meta { padding:0; border:0; font-size:12px; }
@@ -111,11 +158,14 @@
     .badge { margin-left:8px; }
     .main { padding:20px 16px 40px; }
     .page-head h1 { font-size:22px; }
-    /* Phone: Day picker on its own line above the tabs */
     .tabrow { flex-direction:column-reverse; align-items:stretch; margin:-8px -16px 18px; padding:0 16px; }
     .tab-extra { margin-left:0; padding-bottom:4px; }
     .subtabs { gap:22px; }
     .subtab { font-size:14px; }
+    .subnav, .page-eyebrow, .t-lap, .nav-label, .nav-grp-btn, .side-toggle { display:none !important; }
+    .tab-lt { display:flex; }
+    .nav-fly { display:contents; }
+    .t-ph { display:inline; }
   }
 
   .screen[hidden] { display:none; }
@@ -124,40 +174,33 @@
   .empty { padding:22px 16px; text-align:center; color:var(--muted); }
   .ok-empty { color:var(--green-tx); }
 
-  /* Grids: auto-fit so everything stacks on a phone */
   .grid { display:grid; gap:14px; }
   .g-kpi     { grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
   .g-caller  { grid-template-columns:repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
   .g-team    { grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-  /* Inbox and Property: never more than 2 columns (each column at least 420px, else 1 column) */
   .g-inbox   { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); align-items:start; }
   .g-prop    { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); margin-top:14px; }
   .span-all { grid-column:1 / -1; }
   .stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
 
-  /* Cards */
   .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
   .card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
   .card-head h3 { margin:0; font-size:16px; font-weight:700; min-width:0; overflow-wrap:anywhere; }
   .card-sub { margin:-4px 0 6px; color:var(--muted); font-size:13px; }
 
-  /* Summary cards */
   .kpi-l { color:var(--muted); font-size:14px; }
   .kpi-n { margin-top:6px; font-size:30px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
   .kpi-n small { font-size:15px; font-weight:400; color:var(--muted); }
   .kpi-note { margin-top:4px; font-size:12px; color:#8A8F98; }
-  /* A "this week" number whose tab is still from last week: "—" and a small grey "updating" */
   .kpi-upd { margin-top:4px; font-size:12px; color:var(--muted); }
   .f-upd { color:var(--muted); font-weight:400; }
   .kpi-pct { margin-top:2px; font-size:15px; color:var(--muted); }
   .kpi-pct.GREEN, .kpi-pct.AMBER, .kpi-pct.RED { color:var(--s-tx); font-weight:700; }
-  .kpi-pct .kpi-pend { margin-left:6px; color:#8A8F98; font-size:12px; font-weight:400; }   /* "· 1 pending" beside the % */
-  /* Lettings team: all 7 top boxes on one row on a laptop */
+  .kpi-pct .kpi-pend { margin-left:6px; color:#8A8F98; font-size:12px; font-weight:400; }
   @media (min-width:1101px) { #kpisPeople { grid-template-columns:repeat(7, minmax(0, 1fr)); } }
-  /* "▲ 3 on last week" (green), "▼ 3" (red), "Same as last week" (grey): same weekday last week */
   .kpi-trend { margin-top:4px; font-size:12px; font-weight:700; color:var(--s-tx, var(--muted)); }
-  /* Info icon next to a Lettings team box title: hover (laptop) or tap (phone) shows what it counts and where from */
-  .kpi-l.has-tip .tip { margin-left:5px; vertical-align:-2px; }   /* right after the last word, also when the title wraps */
+  .kpi-l.has-tip .tip { margin-left:5px; vertical-align:-2px; }
+  .tip-glue { white-space:nowrap; }
   .tip { position:relative; display:inline-flex; flex:none; color:#8A8F99; cursor:help; }
   .tip svg { display:block; }
   .tip:hover, .tip.open { color:var(--text); }
@@ -169,11 +212,9 @@
   @media (hover:hover) { .tip:hover .pop { display:block; } }
   .tip.open .pop { display:block; }
   @media (max-width:760px) { .tip .pop { position:fixed; left:16px; right:16px; top:auto; bottom:16px; width:auto; } }
-  /* "View list ›" on Holding deposits and Contracts signed: opens the list panel */
   .kpi-list { display:block; margin-top:4px; padding:0; border:0; background:none; font:inherit; font-size:12px; font-weight:700;
               color:var(--green-tx); cursor:pointer; text-align:left; }
   .kpi-list:hover { text-decoration:underline; }
-  /* List panel over the page: Room | Tenant | Agent | Date. Close with X, Escape or a click outside */
   .lp-back { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:20px;
              background:rgba(0,0,0,.6); }
   .lp-back[hidden] { display:none; }
@@ -205,24 +246,20 @@
     .lp-row > span:first-child { grid-column:1 / -1; white-space:normal; }
   }
 
-  /* Pills show the status word */
   .pill { display:inline-flex; align-items:center; flex:none; padding:3px 10px; border-radius:999px; font-size:12px;
           font-weight:700; line-height:1.4; white-space:nowrap; background:var(--s-bg, var(--off-bg)); color:var(--s-tx, var(--off-tx)); }
   .tag { display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:700;
          vertical-align:1px; background:var(--amber-bg); color:var(--amber-tx); }
 
 
-  /* People */
   .caller-name { font-size:17px; }
 
-  /* Lettings team: 6 top boxes, then Callers (left, wide) and funnel + calls by day (right) */
   .g-kpi6 { grid-template-columns:repeat(auto-fit, minmax(min(165px, 100%), 1fr)); }
-  .kpi-soon { margin-top:10px; font-size:18px; font-weight:700; color:var(--amber-tx); }   /* "In progress" */
+  .kpi-soon { margin-top:10px; font-size:18px; font-weight:700; color:var(--amber-tx); }
   .g-lt { grid-template-columns:minmax(0, 1.45fr) minmax(0, 1fr); margin-top:14px; align-items:start; }
   @media (max-width:1100px) { .g-lt { grid-template-columns:minmax(0, 1fr); } }
   .head-note { color:var(--muted); font-size:12px; text-align:right; }
   .card-note { margin-top:12px; color:var(--muted); font-size:12px; }
-  /* One caller: ring + name left, two step bars right (Booked, Turned up) */
   .crow { display:grid; grid-template-columns:minmax(190px, 0.9fr) minmax(0, 1.4fr); align-items:center; gap:14px 22px;
           padding:14px 0; border-top:1px solid var(--line); }
   .crow:first-child { border-top:0; padding-top:4px; }
@@ -246,7 +283,6 @@
   .step-zero { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; font-weight:700; }
   .step-online { margin-left:4px; color:var(--muted); font-size:11px; font-weight:400; }
   .step-pct { margin:-2px 0 -4px 82px; color:var(--green-tx); font-size:12px; font-weight:700; }
-  /* Team funnel: centred bars, narrower at each step */
   .funnel { display:flex; flex-direction:column; align-items:center; gap:6px; }
   .f-step { width:100%; display:flex; flex-direction:column; align-items:center; }
   .f-bar { min-width:64px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:8px;
@@ -255,33 +291,30 @@
   .f-l b { color:var(--green-tx); }
   .f-l b.f-amber { color:var(--amber-tx); }
   .f-l b.f-red { color:var(--red-tx); }
-  /* Conversion rates under the funnel: 4 small stats (coaching only, no status colours) */
   .conv { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
   .conv > div { min-width:0; padding:0 8px; border-left:1px solid var(--line); }
   .conv > div:first-child { padding-left:0; border-left:0; }
   .conv span { display:block; color:var(--muted); font-size:11px; line-height:1.25; }
   .conv b { display:block; margin-top:1px; font-size:17px; line-height:1.2; }
-  .conv small { display:block; color:#8A8F98; font-size:11px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .conv small { display:block; color:#8A8F98; font-size:11px; line-height:1.25; }
   @media (max-width:560px) {
     .conv { grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:10px; }
     .conv > div:nth-child(3) { padding-left:0; border-left:0; }
   }
-  /* Team calls by day: one bar per weekday, dashed line at the team target */
   .byday { position:relative; display:flex; align-items:flex-end; gap:12px; height:170px; padding:18px 0 0;
            border-bottom:1px solid var(--line); }
   .bd-col { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-width:0; }
   .bd-n { margin-bottom:4px; font-size:13px; font-weight:700; color:var(--s-tx, var(--text)); }
-  .bd-bar { width:100%; max-width:56px; border-radius:6px 6px 0 0; background:var(--s-fill, var(--off)); }
+  .bd-bar { position:relative; width:100%; max-width:56px; border-radius:6px 6px 0 0; background:var(--s-fill, var(--off)); }
+  .bd-tag { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); text-align:center; white-space:nowrap; }
   .bd-target { position:absolute; left:0; right:0; border-top:2px dashed var(--muted); pointer-events:none; }
   .bd-target span { position:absolute; right:0; top:-18px; color:var(--muted); font-size:11px; }
   .bd-days { display:flex; gap:12px; margin-top:6px; }
   .bd-days span { flex:1; text-align:center; color:var(--muted); font-size:12px; }
   .bd-days span.today { color:var(--text); font-weight:700; }
-  /* Today's bar: grey with "so far" (the day isn't finished) */
   .bd-col.today { --s-fill:var(--off); --s-tx:var(--off-tx); }
   .bd-so { margin:-3px 0 3px; color:var(--muted); font-size:10px; }
 
-  /* Lettings tabs fit one laptop screen: tighter cards, rings, bars and charts (phones scroll as normal) */
   #screen-callers .card, #screen-joseph .card, #screen-prod .card { padding:13px 16px; }
   #screen-callers .card-head, #screen-joseph .card-head, #screen-prod .card-head { margin-bottom:8px; }
   #screen-callers .grid, #screen-joseph .grid, #screen-prod .grid { gap:12px; }
@@ -302,13 +335,10 @@
   .f-l { margin:2px 0 3px; }
   .card-note { margin-top:6px; }
   .byday { height:132px; }
-  /* Laptop: Callers and the right column fill the screen under the top boxes, same height
-     (fitLettingsTeam() sets --lt-off). Caller rows spread evenly; the calls chart takes the spare height. */
-  .g-lt.fit { height:calc(100vh - var(--lt-off, 330px)); min-height:420px; grid-template-rows:minmax(0, 1fr); align-items:stretch; }
+  .g-lt.fit { min-height:max(420px, calc(100vh - var(--lt-off, 330px))); grid-template-rows:auto; align-items:stretch; }
   .g-lt.fit > .card { display:flex; flex-direction:column; min-height:0; }
-  .g-lt.fit #callers { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .g-lt.fit #callers { flex:1; display:flex; flex-direction:column; }
   .g-lt.fit .crow { flex:1; }
-  /* Laptop: bigger rings, names and bars to use the taller caller rows */
   .g-lt.fit .crow .ring { width:84px; height:84px; }
   .g-lt.fit .crow .ring-in { inset:9px; }
   .g-lt.fit .crow .ring-n { font-size:21px; }
@@ -322,8 +352,6 @@
   .g-lt.fit .stack > .card:last-child { flex:1; display:flex; flex-direction:column; min-height:0; }
   .g-lt.fit #callsByDay { flex:1; display:flex; flex-direction:column; min-height:0; }
   .g-lt.fit .byday { flex:1; height:auto; min-height:110px; }
-  /* Shorter laptop screens (up to 950px high): slimmer funnel, compact conversion row and a shorter calls chart,
-     so the conversion rates fit without pushing Team calls by day off the screen */
   @media (min-width:761px) and (max-height:950px) {
     .g-lt.fit .f-bar { height:24px; font-size:14px; border-radius:6px; }
     .g-lt.fit .f-l { margin:1px 0 2px; font-size:11px; }
@@ -331,11 +359,9 @@
     .g-lt.fit .conv span { font-size:10.5px; }
     .g-lt.fit .conv b { margin-top:0; font-size:15px; line-height:1.15; }
     .g-lt.fit .card-note { margin-top:4px; }
-    .g-lt.fit .byday { min-height:72px; }
+    .g-lt.fit .byday { min-height:110px; }
   }
 
-  /* Referencing and adverts: Joseph card (ring = empty rooms advertised, target 100%) and the pipeline side by side */
-  /* Joseph: name and role, then his two numbers side by side (rooms and adverts are in the cards on the right) */
   #teamJ > .card { flex:1; display:flex; flex-direction:column; }
   .jnums { flex:1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:center; }
   .jnum { padding:6px 10px; text-align:center; }
@@ -344,33 +370,27 @@
   .jnum span { color:var(--muted); font-size:13px; }
   #screen-joseph .chev { min-height:58px; padding-top:6px; padding-bottom:6px; }
   #screen-joseph .chev b { font-size:22px; }
-  /* Adverts: "78% of 18 empty rooms have a live advert · target 100%" on one line, then the bar and legend */
   .ads-line { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; }
   .ads-pct { font-size:32px; font-weight:700; line-height:1.1; color:var(--s-tx, var(--text)); }
   .ads-t { color:var(--label); font-size:14px; }
   #adsBody .split { margin:10px 0 8px; }
   .ads-legend { display:flex; gap:18px; font-size:13px; }
   .ads-legend .GREEN, .ads-legend .RED { color:var(--s-tx); }
-  /* Empty rooms and adverts (left) and the Empty rooms list (right) */
   .g-ref { grid-template-columns:minmax(0, 1fr); align-items:start; }
-  /* Referencing deadline: Joseph + 2 headline boxes, 6 small boxes, then ageing | live list | empty rooms, pipeline */
   .g-rd-top { grid-template-columns:minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); align-items:stretch; }
   #rdKpis { margin-top:12px; }
   #rdKpis .kpi-n { font-size:22px; }
   #rdKpis .card { padding:10px 12px; }
-  /* 7 boxes on a laptop: titles and their info icon on one line */
   #rdKpis { gap:10px; }
-  #rdKpis .kpi-l { font-size:13px; white-space:nowrap; }   /* the icon may sit in the padding, never on its own line */
+  #rdKpis .kpi-l { font-size:13px; white-space:nowrap; }
   #rdKpis .kpi-l.has-tip .tip { margin-left:4px; }
   .g-rd { grid-template-columns:minmax(0, 0.75fr) minmax(0, 1.45fr) minmax(0, 1fr); align-items:start; margin-top:12px; }
   @media (max-width:1100px) { .g-rd-top, .g-rd { grid-template-columns:minmax(0, 1fr); } }
   #pipeCard { margin-top:12px; }
   .rd-head .ads-line { margin-top:4px; }
   .rd-head .split { height:10px; margin:12px 0 2px; }
-  /* Headline cards: big %, one line under it, then the bar */
   .hl-pct { margin-top:2px; font-size:46px; font-weight:700; line-height:1.05; color:var(--s-tx, var(--text)); }
   .hl-t { margin-top:4px; color:var(--label); font-size:14px; }
-  /* Ageing: split bar, then one row per age band */
   .age-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:14px; }
   .age-row:first-of-type { border-top:0; }
   .age-row i { width:10px; height:10px; border-radius:50%; flex:none; }
@@ -378,13 +398,11 @@
   .age-row small { color:var(--muted); font-size:12px; }
   .age-row b { font-size:18px; }
   #rdAgeing .split { height:12px; margin:4px 0 12px; }
-  /* Live application row: room and stage, Day N, progress to Day 10, days left / overdue */
   .lr-t { flex:1; min-width:0; }
   .lr-t div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lr-n { font-size:14px; font-weight:700; color:var(--text); }
   .lr-s { color:var(--muted); font-size:12px; }
   .lr-day { flex:none; width:58px; font-weight:700; text-align:right; }
-  /* Still in HD received over 24h: "Not started · 2 days" */
   .lr-ns { display:inline-block; margin-right:6px; padding:0 7px; border-radius:999px; background:var(--red-bg); color:var(--red-tx);
            font-size:11px; font-weight:700; line-height:17px; white-space:nowrap; }
   .lr-bar { flex:none; width:90px; height:8px; border-radius:999px; background:var(--track); overflow:hidden; }
@@ -399,71 +417,90 @@
   #screen-joseph .jnum b { font-size:30px; }
   .age-row { padding:7px 0; }
   .g-ref.fit #ageCard { min-height:0; overflow:hidden; }
-  /* Laptop: the Empty rooms list fills the rest of the screen; fitEmptyRooms() sets --ref-off and rows per page */
   .g-ref.fit { height:calc(100vh - var(--ref-off, 420px)); min-height:300px; grid-template-rows:minmax(0, 1fr); align-items:stretch; }
   .g-ref.fit .inbox-card { min-height:0; overflow:hidden; }
 
-  /* Lettings > Productivity: 5 team boxes, a 2x2 grid of caller cards (flag pill, 4x2 stats, 07:00-20:00 timeline) */
-  .g-prod { grid-template-columns:repeat(2, minmax(0, 1fr)); margin-top:12px; }
-  @media (max-width:900px) { .g-prod { grid-template-columns:minmax(0, 1fr); } }
-  .g-prod > .card { display:flex; flex-direction:column; }
-  .pc-head { display:flex; align-items:center; gap:10px; }
-  .pc-head .avatar { width:34px; height:34px; font-size:15px; }
-  .pc-head b { flex:1; min-width:0; font-size:17px; }
-  .pc-stats { flex:1; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); align-content:center; gap:8px; margin:10px 0; }
-  .pc-stat.pc-wide { grid-column:span 2; }   /* First / last: 2 boxes wide, so the times fit */
-  /* Narrower laptops: 5 boxes per row get tight, so smaller numbers and padding */
-  .pc-stat .pc-under { margin-top:1px; color:var(--muted); font-size:11px; line-height:13px; }
-  .pc-stat div { line-height:1.3; }
-  .pc-stats { margin:6px 0 8px; }
-  .pc-head .avatar { width:30px; height:30px; font-size:14px; }
-  .tl-l { margin-top:2px; height:14px; }
-  .pc-stat b.pc-times { font-size:18px; line-height:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  @media (max-width:1500px) {
-    .pc-stat { padding:6px 8px; } .pc-stat b { font-size:18px; } .pc-stats { gap:6px; }
-    .pc-stat span { font-size:11px; } .pc-stat div small { display:none; }
-    .pc-stat b.pc-times { font-size:13px; line-height:21px; letter-spacing:-.4px; }
-  }
-  @media (max-width:560px) { .pc-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  .pc-stat { min-width:0; padding:8px 10px; background:#16171A; border:1px solid #24272C; border-radius:8px; }
-  .pc-stat b { display:block; margin-top:2px; font-size:22px; line-height:1.15; color:var(--s-tx, var(--text)); }
-  .pc-stat div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  /* Label row with an info icon: the words still end in "…", the popup isn't cut off */
-  .pc-stat div.pc-lab { display:flex; align-items:center; overflow:visible; }
-  .pc-lab > span:not(.tip), .pc-lab > small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pc-lab > small { flex:0 1 auto; margin-left:4px; }
-  .pc-lab .tip { flex:none; margin-left:4px; }
-  .pc-stat .tip .pop b { display:inline; margin:0; font-size:12px; line-height:inherit; color:var(--text); }
-  .pc-stat .tip .pop { color:#C9CCD3; }
-  .pc-stat span { color:var(--muted); font-size:12px; }
-  .pc-stat small { color:var(--muted); font-size:11px; }
-  /* Timeline 07:00-20:00: green = on a call, grey = short gap, red = downtime; after "now" the empty track */
-  .tl-bar { position:relative; height:16px; border-radius:5px; background:var(--track); overflow:hidden; }
-  .tl-bar span { position:absolute; top:0; bottom:0; }
-  .tl-bar .tl-c { background:var(--green); min-width:3px; }
-  .tl-bar .tl-m { background:#6E9BE0; min-width:3px; }   /* message sent (2 minutes of activity) */
-  .pc-stat b small { margin-left:6px; color:var(--muted); font-size:12px; font-weight:400; }
-  .tl-bar .tl-g { background:#4A4F57; }
-  .tl-bar .tl-d { background:var(--red); }
-  .tl-now { position:absolute; top:0; bottom:0; width:2px; background:var(--text); }
-  .tl-l { position:relative; height:16px; margin-top:3px; color:var(--muted); font-size:11px; }
-  .tl-l span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
-  .tl-l span:first-child { transform:none; }
-  .tl-l span:last-child { transform:translateX(-100%); }
-  .prod-day { margin:0 0 8px; color:var(--muted); font-size:12px; }   /* "Showing Fri 4 Dec (last working day)" */
-  .prod-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
-  .prod-top .prod-day { margin:0; }
-  /* Productivity > This week vs last: number, then "▲ from 52" (arrow = up or down, colour green better / red worse, grey "=" same) */
+  .pt-frame { margin:2px 0 14px; font-size:24px; font-weight:700; line-height:1.25; }
+  .pt-sec { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin:22px 0 10px; }
+  .pt-sec:first-child { margin-top:0; }
+  .pt-sec h2 { margin:0; font-size:18px; }
+  #prodToday > .grid, #prodToday > .card { margin-top:12px; }
+  #prodToday > .pt-sec + .grid, #prodToday > .pt-sec + .card { margin-top:0; }
+  .pt-std { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  .pt-two { grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; }
+  .pt-mg { grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); align-items:start; }
+  .pt-col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .pt-dtw { max-height:330px; overflow:auto; margin-top:10px; }
+  .pt-dtw thead th { position:sticky; top:0; z-index:1; background:var(--card); }
+  .pt-dtw tr.pt-tot td { position:sticky; bottom:0; background:var(--card); }
+  @media (max-width:1100px) { .pt-std { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:900px) { .pt-two, .pt-mg { grid-template-columns:minmax(0, 1fr); } }
+  @media (max-width:760px) { .pt-std { grid-template-columns:minmax(0, 1fr); } .pt-frame { font-size:20px; } }
+  .pt-who { display:flex; align-items:center; gap:8px; min-width:0; font-size:15px; font-weight:700; }
+  .pt-who span:last-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-table .pt-who { font-size:14px; }
+  #prodToday .lb-table th, #prodToday .lb-table td { white-space:nowrap; }
+  .pt-bar { margin-top:10px; }
+  .pt-bar-l { display:flex; justify-content:space-between; gap:8px; color:var(--label); font-size:12px; }
+  .pt-bar-l b { color:var(--s-tx, var(--text)); white-space:nowrap; }
+  .pt-track { position:relative; height:8px; margin-top:4px; border-radius:4px; background:var(--track); }
+  .pt-mark { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; border-radius:1px; background:var(--text); }
+  .pt-track i { display:block; height:100%; border-radius:4px; background:var(--s-fill, var(--off)); }
+  .pt-note { margin:-2px 0 8px; color:var(--muted); font-size:12px; }
+  .pt-legend { font-size:12px; justify-content:flex-end; }
+  .pt-legend i { border-radius:3px; }
+  .pt-legend i.pt-inprog { background:none; border:1px solid var(--off); }
+  .pt-scroll { overflow-x:auto; }
+  .pt-heat { display:grid; grid-template-columns:96px repeat(9, minmax(44px, 1fr)); gap:4px; min-width:560px; }
+  .pt-hh { color:var(--muted); font-size:12px; text-align:center; }
+  .pt-hn { display:flex; align-items:center; min-width:0; color:var(--label); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pt-hb { display:grid; place-items:center; height:34px; border:1px solid transparent; border-radius:6px; background:var(--s-bg, transparent);
+           color:var(--s-tx, var(--text)); font-size:14px; font-weight:700; cursor:default; }
+  .pt-hb.pt-lunch { font-size:11px; font-weight:400; }
+  .pt-hb.pt-now { border-color:var(--off); }
+  .pt-hb.pt-later { border:1px dashed var(--border); }
+  .pt-len { display:grid; grid-template-columns:80px minmax(0, 1fr) 86px; gap:10px; align-items:center; padding:6px 0; }
+  .pt-len b { font-size:13px; text-align:right; white-space:nowrap; }
+  .pt-len b.RED { color:var(--red-tx); }
+  .pt-stack { display:flex; height:24px; border-radius:6px; overflow:hidden; background:var(--track); }
+  .pt-stack i { display:grid; place-items:center; min-width:0; overflow:hidden; font-size:12px; font-style:normal; font-weight:700; color:#111214; }
+  .pt-key { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px; color:var(--muted); font-size:11px; }
+  .pt-key span { display:inline-flex; align-items:center; gap:5px; }
+  .pt-key i { width:9px; height:9px; border-radius:2px; }
+  .b0 { background:#E5534B; } .b1 { background:#E0A030; } .b2 { background:#D4D86A; }
+  .b3 { background:#8ED39B; } .b4 { background:#2BB673; } .b5 { background:#17663F; }
+  .pt-stack i.b0, .pt-stack i.b5 { color:#FFFFFF; }
+  .pt-miss { padding:8px 0; border-top:1px solid var(--line); }
+  .pt-miss:nth-child(2) { border-top:0; padding-top:0; }
+  .pt-ml { margin-top:4px; color:var(--s-tx, var(--muted)); font-size:13px; line-height:1.4; }
+  .pt-ml b { color:var(--text); }
+  .card.pt-rep { border-color:#5A2A2A; }
+  .pt-total { margin:10px 0 0; font-size:30px; font-weight:700; line-height:1.1; }
+  .pt-total.RED { color:var(--red-tx); }
+  .pt-sub { margin:2px 0 10px; color:var(--muted); font-size:12px; }
+  .pt-tl { position:relative; height:16px; border-radius:5px; background:var(--track); overflow:hidden; }
+  .pt-tl i { position:absolute; top:0; bottom:0; }
+  .pt-tl i.g { background:var(--red); min-width:2px; }
+  .pt-tl i.l { background:var(--off); }
+  .pt-tll { display:flex; justify-content:space-between; margin-top:3px; color:var(--muted); font-size:11px; }
+  .pt-dt small { color:var(--muted); font-size:11px; }
+  .pt-dt tr.pt-lunch td { color:var(--muted); }
+  .pt-dt tr.pt-tot td { font-weight:700; border-top:1px solid var(--border); }
+  .pt-meta { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:10px; color:var(--muted); font-size:12px; }
+  .pt-meta b { color:var(--label); }
+  .pt-al { display:flex; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; line-height:1.4; }
+  .pt-al:nth-child(2) { border-top:0; padding-top:0; }
+  .pt-al b { flex:none; width:80px; color:var(--text); }
+  .pt-al span { color:var(--red-tx); }
+  .pt-soon { padding:12px 14px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); font-size:13px; line-height:1.5; }
+  .prod-top { display:flex; margin:0 0 16px; }
+  .prod-top[hidden] { display:none; }
+  .page-head > .seg { align-self:flex-start; margin-top:20px; }
   .pw-table td { vertical-align:top; }
   .pw-table th { white-space:nowrap; }
   .pw-table td.r b { display:block; font-size:18px; line-height:1.2; }
   .pw-cmp { display:block; margin-top:2px; color:var(--muted); font-size:12px; white-space:nowrap; }
   .pw-cmp i { font-style:normal; font-weight:700; color:var(--s-tx, var(--muted)); }
-  .prod-foot { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 18px; margin-top:10px;
-               color:var(--muted); font-size:12px; }
-  .prod-foot .legend { font-size:12px; }
-  /* Productivity > Last 4 weeks: measure pills, "What changed" strip, 4 week boxes 2x2 (newest bottom right),
-     one bar per agent on the same scale in all 4 boxes. Red = 30% or more worse than that agent's earlier weeks. */
   .p4-pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
   .p4-pills button { min-height:36px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:none;
                      color:#C9CCD3; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
@@ -496,26 +533,7 @@
   @media (max-width:900px) { .p4-changes { grid-template-columns:repeat(2, minmax(0, 1fr)); } .p4-grid { grid-template-columns:minmax(0, 1fr); } }
   @media (max-width:560px) { .p4-changes { grid-template-columns:minmax(0, 1fr); } .p4-row { grid-template-columns:70px minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .p4-bar { transition:none; } }
-  .prod-foot .legend i { border-radius:3px; }
-  /* Laptop: the 4 caller cards fill the screen under the top boxes (fitProductivity() sets --pr-off) */
-  /* Rows at least as tall as their content, so the cards never overlap when the screen is a little short (the page scrolls) */
-  .g-prod.fit { min-height:max(380px, calc(100vh - var(--pr-off, 420px))); grid-template-rows:repeat(2, minmax(min-content, 1fr)); }
-  /* Short laptop screens (768px high): smaller stat boxes and top boxes so the 4 cards still fit */
-  @media (min-width:761px) and (max-height:820px) {
-    #screen-prod .kpi-n { font-size:22px; }
-    #screen-prod .card { padding:10px 14px; }
-    .pc-head .avatar { width:28px; height:28px; font-size:13px; }
-    .pc-head b { font-size:15px; }
-    .pc-stats { margin:5px 0 6px; gap:5px; }
-    .pc-stat { padding:3px 8px; }
-    .pc-stat b { font-size:16px; margin-top:0; line-height:1.15; }
-    .pc-stat .pc-under { font-size:10px; line-height:12px; margin-top:0; }
-    .tl-bar { height:12px; }
-    .tl-l { height:14px; margin-top:2px; }
-    .g-prod.fit { min-height:calc(100vh - var(--pr-off, 420px)); }
-  }
 
-  /* Overview > Today: slim leaderboard banner at the top (opens the Leaderboard tab) */
   .lb-banner { display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; width:100%; margin-bottom:14px; padding:10px 16px;
                background:linear-gradient(90deg, #2A2410, var(--card) 60%); border:1px solid #4A3E18; border-radius:12px;
                color:var(--label); font-size:14px; text-align:left; cursor:pointer; }
@@ -524,7 +542,6 @@
   .lb-banner b { color:#FFD66B; }
   .lb-banner .lb-dim { color:var(--muted); }
   .lb-link { margin-left:auto; color:var(--accent); font-weight:700; white-space:nowrap; }
-  /* Overview > Leaderboard */
   .g-lb-top { grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); }
   .g-lb-mid { grid-template-columns:minmax(0, 2.4fr) minmax(0, 1fr); margin-top:12px; align-items:stretch; }
   #screen-leader .grid { gap:12px; }
@@ -538,7 +555,7 @@
   .lb-lead-who b { display:block; font-size:24px; line-height:1.1; }
   .lb-lead-who span { color:var(--muted); font-size:14px; }
   .lb-lead-pts { color:#FFD66B !important; font-weight:700; }
-  .lb-zero { margin:0 0 8px; color:var(--muted); font-size:12px; }   /* League: "No points yet this week" */
+  .lb-zero { margin:0 0 8px; color:var(--muted); font-size:12px; }
   .lb-gap { margin-top:10px; color:var(--label); font-size:14px; }
   .lb-rest { margin-top:8px; font-size:13px; color:var(--label); }
   .lb-rest div { display:flex; justify-content:space-between; padding:3px 0; }
@@ -550,11 +567,9 @@
   .lb-how { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 16px; }
   .lb-how div { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid var(--line); font-size:14px; color:var(--label); }
   .lb-how b { color:var(--green-tx); white-space:nowrap; }
-  /* Awards: 2 x 2 small boxes */
   #lbAwards { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
   .lb-award { display:flex; align-items:center; gap:10px; padding:8px 10px; background:#16171A; border:1px solid #24272C; border-radius:8px; min-width:0; }
   .lb-ico { width:30px; height:30px; flex:none; display:grid; place-items:center; border-radius:8px; background:#24272C; font-size:15px; }
-  /* Line icons: same style as the side menu */
   .ico { display:inline-grid; place-items:center; flex:none; }
   .ico svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .ico-trophy, .ico-key { color:#FFC266; }
@@ -563,8 +578,6 @@
   .lb-bi { color:#FFC266; margin-right:6px; vertical-align:-4px; }
   .lb-lead-l { display:flex; align-items:center; gap:7px; }
   .lb-lead-l .ico { color:#FFC266; }
-  /* Leaderboard animations (none with reduced motion): soft gold shimmer every 6s, glowing trophy,
-     bars grow and points count up when the tab opens, confetti for the winner */
   .lb-lead { position:relative; overflow:hidden; }
   .lb-lead::after { content:''; position:absolute; top:0; bottom:0; left:-40%; width:40%; pointer-events:none;
                     background:linear-gradient(100deg, transparent, rgba(255,214,107,.09), transparent);
@@ -588,7 +601,6 @@
   .lb-award-t span { display:block; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-award-t span.on { color:var(--text); }
   .lb-award-t span.sub { font-size:11px; color:#6B7079; margin-top:1px; }
-  /* "In progress" on an award: the same small amber pill as the sidebar */
   .lb-award-t span.wip-pill { display:inline-flex; margin:2px 0 1px; color:var(--amber-tx); font-size:11px; overflow:visible; }
   .lb-prize { flex:none; padding:2px 9px; border-radius:999px; background:#3A2C12; color:#FFD66B; font-size:12px; font-weight:700; }
   .lb-table { width:100%; min-width:0; table-layout:auto; }
@@ -610,17 +622,14 @@
   .lb-past:first-child { border-top:0; padding-top:0; }
   .lb-past .lb-past-t { flex:1; min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lb-past .lb-past-t b { color:var(--text); }
-  /* Every saved week: the list scrolls once it's longer than the card */
   #lbPast { max-height:260px; overflow-y:auto; }
   .lb-std-n { font-weight:700; color:var(--s-tx, var(--text)); }
   .lb-std-n small { color:var(--muted); font-weight:400; font-size:12px; }
   #lbStdCard { margin-top:12px; }
   .lb-table .who .avatar { width:24px; height:24px; font-size:11px; }
-  /* Places moved since the last saved rank: green ▲1, red ▼1, nothing for 0 */
   .lb-move { font-size:11px; font-weight:700; }
   .lb-move.up { color:var(--green-tx); }
   .lb-move.down { color:var(--red-tx); }
-  /* Switches: League "This week / This month", Productivity "Today / This week vs last" */
   .seg { display:inline-flex; flex:none; gap:2px; padding:3px; background:#16171A; border:1px solid var(--border); border-radius:999px; }
   .seg button { padding:5px 12px; border:0; border-radius:999px; background:none; color:var(--muted); font-size:12px; font-weight:700;
                 line-height:1.2; cursor:pointer; }
@@ -628,33 +637,25 @@
   .seg button.on { background:var(--on-bg); color:var(--on-tx); }
   .lb-th { display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-width:0; }
   .tip.tip-h { margin-left:6px; vertical-align:-2px; }
-  /* Past winners: a month champion row ("December champion · Myriam") in gold */
   .lb-past.month .lb-past-t { color:var(--amber-tx); font-weight:700; }
-  /* Leading this week: the border slowly glows gold */
   .lb-lead { animation:lbBorder 3.5s ease-in-out infinite; }
   @keyframes lbBorder { 0%, 100% { border-color:#4A3E18; } 50% { border-color:#C9A24A; } }
-  /* Numbers fade up once when the page first loads (not on the 5-minute refreshes) */
   .fade-up { animation:fadeUp .8s ease-out both; }
   @keyframes fadeUp { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
-  /* No animation at all for people who ask for reduced motion */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
   }
   .lb-lead-who .avatar { color:#111214; }
 
-  /* Measure rows: label left, number and pill right */
   .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:44px; padding:8px 0;
          border-top:1px solid var(--line); }
   .row-l { flex:1; min-width:0; color:var(--label); overflow-wrap:anywhere; }
   .row-r { display:flex; align-items:center; gap:10px; flex:none; }
   .num { font-weight:700; text-align:right; }
   .row-trim .row-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; overflow-wrap:normal; }
-  /* Age text: grey when recent, amber when getting old, red when old (Complaints and Inbox) */
   .age-t { flex:none; color:var(--muted); font-size:14px; font-weight:700; white-space:nowrap; }
   .age-t.AMBER, .age-t.RED { color:var(--s-tx); }
 
-  /* Maintenance by stage: green bar sized against the biggest stage */
-  /* Maintenance by stage: one row of connected arrows (clip-path chevrons) */
   .chevrons { display:flex; gap:4px; overflow-x:auto; padding-bottom:2px; scrollbar-width:thin; }
   .chev { flex:1 0 112px; display:flex; flex-direction:column; justify-content:center; min-height:84px;
           padding:10px 22px 10px 26px; background:var(--green-bg); color:var(--green-tx);
@@ -663,10 +664,7 @@
   .chev.top { background:var(--amber-bg); color:var(--amber-tx); }
   .chev b { font-size:26px; line-height:1.1; }
   .chev span { margin-top:4px; color:var(--label); font-size:12px; line-height:1.25; }
-  /* Empty rooms: room with no advert in red */
   .row-l.RED { color:var(--s-tx); }
-  /* Where the advert is live (portal check): small "SpareRoom" / "OpenRent" tags, "Not checked" in grey */
-  /* On a small second line under the room name, so the name keeps its width next to "Empty N days" */
   .row-trim .row-l.has-tags { display:flex; flex-direction:column; gap:3px; white-space:normal; }
   .row-l.has-tags .row-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ad-tags { display:flex; flex-wrap:wrap; gap:4px; }
@@ -674,7 +672,6 @@
   .ad-tag.muted { color:var(--muted); border-color:var(--line); }
   @media (max-width:560px) { .ad-tag { padding:1px 5px; font-size:10px; } }
 
-  /* Compliance: one thin bar split red / amber / grey, the 3 numbers under it */
   .split { display:flex; height:8px; margin:6px 0 12px; border-radius:999px; overflow:hidden; background:var(--track); gap:2px; }
   .split span { display:block; height:100%; }
   .legend { display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--label); font-size:14px; }
@@ -682,8 +679,6 @@
   .legend i { width:9px; height:9px; border-radius:50%; flex:none; }
   .legend b { color:var(--text); }
 
-  /* Deposits: a row per stage (name, thin bar sized against the biggest stage, number).
-     Biggest stage amber, the rest dark green bars with white numbers. */
   .deprows { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:8px; margin-bottom:12px; }
   .deprow { display:grid; grid-template-columns:minmax(0, 170px) minmax(40px, 1fr) 40px; align-items:center; gap:14px; }
   .deprow .row-l { font-size:14px; }
@@ -692,14 +687,12 @@
   .deprow .num { color:var(--text); }
   .deprow.top .dbar span { background:var(--amber); }
   .deprow.top .num { color:var(--amber-tx); }
-  /* Deposits stretches to the bottom of the Maintenance card, total line at the bottom */
   .grow { flex:1; display:flex; flex-direction:column; }
   .grow-body { flex:1; display:flex; flex-direction:column; }
   .grow-body .foot { margin-top:auto; }
   .foot { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
   .foot b { color:var(--text); }
 
-  /* Property team cards: avatar header, ring left, rows right */
   .person-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
   .person-head .avatar { width:40px; height:40px; font-size:16px; }
   .person-head b { display:block; font-size:16px; }
@@ -712,7 +705,6 @@
   .person-rows .row:first-child { border-top:0; }
   .ring-cap { margin-top:8px; color:var(--muted); font-size:12px; text-align:center; }
   @media (max-width:480px) { .person-body { flex-direction:column; align-items:stretch; } .person-body > div:first-child { align-self:center; } }
-  /* Latest jobs under each Property team card: name (cut with …), time to first action, status pill */
   .jobs { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
   .jobs-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:4px; }
   .jobs-head b { font-size:14px; }
@@ -724,7 +716,6 @@
   .job-t { flex:none; color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap; }
   .job-none { padding:8px 0; color:var(--muted); font-size:14px; }
 
-  /* Rings: a conic-gradient circle filled to --p (0-100) with a dark circle on top */
   .ring { --p:0; position:relative; flex:none; width:88px; height:88px; border-radius:50%;
           background:conic-gradient(var(--s-fill, var(--off)) calc(var(--p) * 1%), var(--track) 0); }
   .ring-in { position:absolute; inset:9px; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -738,7 +729,6 @@
   .ring-t .say { font-weight:700; color:var(--s-tx, var(--label)); }
   .ring-t div b { display:inline; font-size:inherit; color:var(--text); }
 
-  /* Overview */
   .g-over  { grid-template-columns:repeat(auto-fit, minmax(min(100%, max(420px, calc((100% - 14px) / 2))), 1fr)); }
   .g-three { grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin-top:14px; }
   .att { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:8px 0; border:0;
@@ -754,12 +744,9 @@
   .open-link:hover { text-decoration:underline; }
 
 
-  /* Inbox */
   .inbox-card { display:flex; flex-direction:column; }
   .item { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
   .item.filler { visibility:hidden; }
-  /* Laptop: the 4 inbox boxes fill the screen under the title (2 rows, each half);
-     fitInbox() sets --inbox-off and works out how many rows fit. Phones scroll as normal. */
   .g-inbox.fit { height:calc(100vh - var(--inbox-off, 220px)); grid-template-rows:repeat(2, minmax(0, 1fr)); align-items:stretch; }
   .g-inbox.fit .inbox-card { min-height:0; overflow:hidden; }
   .g-inbox.fit .inbox-card > [id^="rows"] { min-height:0; overflow:hidden; }
@@ -781,7 +768,6 @@
                   border-radius:50%; background:var(--card); color:var(--text); font-size:20px; line-height:1; cursor:pointer; }
   .pager button:hover { background:#24272C; }
 
-  /* History */
   .toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
   .toolbar[hidden] { display:none; }
   .toolbar .lbl { font-weight:700; color:var(--label); }
@@ -800,9 +786,7 @@
   .dayopt.on { background:var(--on-bg); color:var(--on-tx); font-weight:700; }
   .table-card { padding:0; overflow-x:auto; }
   .table-card td { white-space:normal; overflow-wrap:anywhere; }
-  /* Person, Target and Number never wrap */
   .table-card td.person, .table-card td.muted, .table-card td.num { white-space:nowrap; overflow-wrap:normal; }
-  /* History: Person 230, Measure the rest, Target 140, Number 150 (right), Status 90 */
   table { width:100%; min-width:820px; border-collapse:collapse; table-layout:fixed; }
   col.c-person { width:230px; } col.c-target { width:140px; } col.c-num { width:150px; } col.c-status { width:90px; }
   th { padding:10px 16px; text-align:left; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;
@@ -834,23 +818,43 @@
       </span>
     </div>
     <nav class="nav" id="tabs" aria-label="Sections">
+      <div class="nav-label">Main</div>
       <button class="tab" data-tab="overview">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg>Overview</button>
-      <button class="tab" data-tab="lettings">
+      <div class="nav-label">Teams</div>
+      <button type="button" class="nav-grp-btn" id="ltArrow" aria-expanded="true" aria-controls="subLettings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>Lettings
+        <svg class="grp-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="nav-fly">
+      <button class="tab tab-lt" data-tab="lettings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>Lettings</button>
+      <div class="subnav" id="subLettings">
+        <button type="button" class="sub" data-sub="callers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Lettings team</button>
+        <button type="button" class="sub" data-sub="joseph">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Referencing and adverts</button>
+        <button type="button" class="sub" data-sub="productivity">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>Productivity</button>
+      </div>
+      </div>
       <button class="tab" data-tab="property">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>Property<span class="badge" id="badgeProperty" title="Overdue jobs" hidden></span></button>
       <button class="tab" data-tab="inbox">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>Inbox<span class="badge" id="badgeInbox" title="Waiting for a reply" hidden></span></button>
+      <div class="nav-label">Reports</div>
       <button class="tab" data-tab="history">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
     </nav>
   </aside>
+  <div class="topbar">
+    <button type="button" class="side-toggle" id="sideToggle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg></button>
+  </div>
 
   <main class="main">
   <div class="inner">
   <header class="page-head">
     <div class="page-t">
+      <span class="page-eyebrow" id="pageEyebrow" hidden></span>
       <h1 id="pageTitle">Overview</h1>
       <p id="pageDesc">What needs attention today, company measures and each section at a glance</p>
     </div>
@@ -863,7 +867,6 @@
   </header>
   <div class="tabrow" id="tabrow" hidden>
     <nav class="subtabs" id="subtabs" role="tablist" aria-label="Page tabs"></nav>
-    <!-- History: Day picker on the right of the tab row -->
     <div class="tab-extra" id="tabExtra" hidden>
       <div class="toolbar" id="dayPick" hidden>
         <span class="lbl" id="dayLbl">Day</span>
@@ -878,7 +881,6 @@
     </div>
   </div>
 
-  <!-- Lettings > Lettings team (callers) -->
   <section class="screen" id="screen-callers" hidden>
     <div class="grid g-kpi6" id="kpisPeople"></div>
     <div class="grid g-lt" id="ltGrid">
@@ -901,9 +903,7 @@
     </div>
   </section>
 
-  <!-- Lettings > Referencing and adverts (Joseph) -->
   <section class="screen" id="screen-joseph" hidden>
-    <!-- Joseph, then the two headline numbers: 10-day referencing deadline and live advert coverage -->
     <div class="grid g-rd-top">
       <div class="stack" id="teamJ"><div class="card empty">Loading…</div></div>
       <div class="card rd-head">
@@ -916,7 +916,6 @@
       </div>
     </div>
     <div class="grid g-kpi6" id="rdKpis"></div>
-    <!-- Ageing and live applications (same height), and the empty rooms list -->
     <div class="grid g-ref g-rd" id="refGrid">
       <div class="card" id="ageCard">
         <div class="card-head"><h3>Live application ageing</h3><span class="head-note">Target 10 days · legal 15</span></div>
@@ -947,38 +946,22 @@
     </div>
   </section>
 
-  <!-- Lettings > Productivity (callers' day from the GHL call logs) -->
   <section class="screen" id="screen-prod" hidden>
     <div class="prod-top">
       <div class="seg" id="prodSeg" role="group" aria-label="Productivity view"><button type="button" class="on" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="week" aria-pressed="false">This week vs last</button><button type="button" data-v="weeks4" aria-pressed="false">Last 4 weeks</button></div>
-      <div class="prod-day" id="prodDay" hidden></div>
     </div>
+    <div class="pt-frame" id="prodFrame"></div>
     <div class="card" id="prodWeek" style="display:none"></div>
     <div id="prod4" style="display:none"></div>
-    <div class="grid g-kpi6" id="prodKpis"></div>
-    <div class="grid g-prod" id="prodGrid"><div class="card empty">Loading…</div></div>
-    <div class="prod-foot" id="prodFoot">
-      <div class="legend">
-        <span><i style="background:var(--green)"></i>On a call</span>
-        <span><i style="background:#4A4F57"></i>Short gap (under 5 min)</span>
-        <span><i style="background:var(--red)"></i>Downtime (over 5 min)</span>
-        <span><i style="background:#6E9BE0"></i>Message sent</span>
-      </div>
-      <span>From GHL call and message logs · breaks, viewings and admin aren't recorded</span>
-    </div>
+    <div id="prodToday"><div class="card empty">Loading…</div></div>
   </section>
 
-  <!-- Property > Property team (Michael and Charm) -->
   <section class="screen" id="screen-propteam" hidden>
     <div class="grid g-team" id="teamMC"><div class="card empty">Loading…</div></div>
   </section>
-  <!-- Holding deposits / Contracts signed list, over the page (openList) -->
   <div class="lp-back" id="listPanel" hidden><div class="lp" id="listBox" role="dialog" aria-modal="true"></div></div>
-  <!-- Errors loading the People data (Callers, Joseph, Michael and Charm) -->
   <div class="err" id="err" hidden></div>
 
-  <!-- Overview (the old Company page) -->
-  <!-- Overview > Leaderboard (this week, Mon 00:00 UK to now; winner Fri 5:00pm) -->
   <section class="screen" id="screen-leader" hidden>
     <div class="grid g-lb-top">
       <div class="card lb-lead" id="lbLead"><div class="empty">Loading…</div></div>
@@ -1070,7 +1053,6 @@
     <div class="err" id="err3"></div>
   </section>
 
-  <!-- Property > Maintenance and compliance (the old Property page) -->
   <section class="screen" id="screen-property" hidden>
     <div class="grid g-kpi" id="kpisP"></div>
     <div class="grid g-prop">
@@ -1114,7 +1096,6 @@
   </main>
 </div>
 <script>
-  // "In progress" pill under the brand. false = removed.
   var SHOW_IN_PROGRESS = true;
   (function () {
     var w = document.getElementById('wip');
@@ -1129,7 +1110,6 @@
     document.addEventListener('click', function () { w.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
   })();
   const API = 'https://script.google.com/macros/s/AKfycbzbvyRnaBAtG530JH58gr-kEU711bpxL5RT7b8cNpiXIXKrPAdVUGui8wYgWIhJ-s9T/exec';
-  // On failure the old numbers stay on screen; the next refresh retries.
   function fetchJson(name, onOk, onFail) {
     fetch(API + '?api=' + name)
       .then(function (r) { return r.json(); })
@@ -1156,8 +1136,6 @@
     return el('span', 'pill ' + status, LABEL[status] || status);
   }
   function fmt(n) { return Number(n || 0).toLocaleString('en-GB'); }
-  // Summary card: small label, big number (in the status colour when given)
-  // Team total includes viewings booked by people outside the callers; the grey line says how many
   function viewingsKpi(data) {
     var box = kpi('Viewings booked', typeof data.viewingsBooked === 'number' ? fmt(data.viewingsBooked) : '—');
     var others = Number(data.viewingsBookedOther) || 0;
@@ -1166,19 +1144,14 @@
     if (online > 0) box.appendChild(el('div', 'kpi-note', 'incl. ' + fmt(online) + ' online'));
     return box;
   }
-  // Viewings turned up: "X of Y", the % under it, and a grey line with how many no-shows were marked
   function turnedUpKpi(data) {
     var t = data.viewingsTurnedUp;
-    // Out of viewings HELD this week (viewing time passed), so never over 100%
     var box = kpi('Viewings turned up', t ? fmt(t.up) : '—',
       t ? ' of ' + fmt(t.total) + ' held' + (t.pct == null ? '' : ' (' + t.pct + '%)') : null);
     if (t && t.online > 0) box.appendChild(el('div', 'kpi-note', 'incl. ' + fmt(t.online) + ' online'));
     if (t) box.appendChild(el('div', 'kpi-note', fmt(t.noShows) + (t.noShows === 1 ? ' no-show' : ' no-shows') + ' marked'));
     return box;
   }
-  // Adds the "on last week" line to a top box (higher is better): this week up to the last finished day
-  // against last week up to the same weekday, e.g. "▼ 24 on last week (to Wed)". Hidden when there's
-  // nothing to compare (Monday, or a day that wasn't saved).
   function withTrend(box, key, trend) {
     if (!trend || !trend.thisWeek || !trend.lastWeek) return box;
     var now = trend.thisWeek[key], then = trend.lastWeek[key];
@@ -1188,7 +1161,6 @@
       d === 0 ? 'Same as last week' + to : (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d)) + ' on last week' + to));
     return box;
   }
-  // Follow-up within 24h of viewings held: "6 of 7", the % under it with grey "· 1 pending" beside it (pending not counted yet)
   function followUpKpi(f, upd) {
     if (!f) return withUpd(kpi('Follow-up within 24h', '—'), upd);
     var due = f.done + f.missed, pct = due ? Math.round(f.done / due * 100) : null;
@@ -1197,14 +1169,12 @@
     var pend = f.pending > 0 ? fmt(f.pending) + ' pending' : '';
     if (pct !== null) {
       var pc = el('div', 'kpi-pct ' + st, pct + '%');
-      if (pend) pc.appendChild(el('span', 'kpi-pend', '· ' + pend));   // same line as the %, so the box isn't taller
+      if (pend) pc.appendChild(el('span', 'kpi-pend', '· ' + pend));
       box.appendChild(pc);
     } else box.appendChild(el('div', 'kpi-note', 'None due yet' + (pend ? ' · ' + pend : '')));
     return box;
   }
-  // Which "this week" tabs are still from last week: { pipeline, followUp } (data.updating, Web.ts getScreen1Data)
   var UPD = {};
-  // Info icon for a Lettings team box title: [what it counts, where from]
   var KPI_INFO = {
     'Calls': ['All calls this week, Mon 00:00 UK to now.', 'GHL call logs'],
     'Viewings booked': ['Viewings booked this week, credited to the person who booked them. Cancelled ones and calendar syncs left out.',
@@ -1220,15 +1190,20 @@
     'Started within 24h': ['Rooms where referencing started within 24 hours of the holding deposit, last 30 days.',
       'ClickUp Empty Units status times']
   };
-  // Adds the grey "i" icon after a box's title. right: the box sits near the right edge, so the popup opens leftwards
   function withInfo(box, right) {
     var l = box.querySelector('.kpi-l'), info = l && KPI_INFO[l.textContent];
     if (!info) return box;
     l.classList.add('has-tip');
-    l.appendChild(infoTip(l.textContent, info, right));
+    glueTip(l, infoTip(l.textContent, info, right));
     return box;
   }
-  // The info icon itself: info = [what it counts, where from]; cls e.g. 'tip-h' after a card title
+  function glueTip(l, tip) {
+    var text = l.textContent, cut = text.lastIndexOf(' ');
+    var glue = el('span', 'tip-glue', text.slice(cut + 1));
+    l.textContent = text.slice(0, cut + 1);
+    glue.appendChild(tip);
+    l.appendChild(glue);
+  }
   function infoTip(name, info, right, cls) {
     var t = el('span', 'tip' + (right ? ' right' : '') + (cls ? ' ' + cls : ''));
     t.tabIndex = 0;
@@ -1239,7 +1214,6 @@
     var pop = el('span', 'pop');
     pop.append(el('b', null, 'What it counts:'), ' ' + info[0], el('br'), el('b', null, info[2] || 'From:'), ' ' + info[1]);
     t.appendChild(pop);
-    // Tap (phone) or click: open this one, close the others; a tap anywhere else closes it
     t.addEventListener('click', function (e) {
       e.stopPropagation();
       var open = !t.classList.contains('open');
@@ -1248,7 +1222,6 @@
     });
     return t;
   }
-  // Info icons on Productivity and Referencing and adverts: [what it counts, from (, heading instead of "From:")]
   var TIP_INFO = {
     'Calls': ['Calls made and received that day; "out" = outbound.', 'GHL call logs'],
     'Messages sent': ['SMS and emails sent by hand (automated workflow messages left out).', 'GHL messages'],
@@ -1274,15 +1247,13 @@
     'Live application ageing': ['Days since the holding deposit for every live application.', 'ClickUp Empty Units']
   };
   TIP_INFO['Referencing deadline compliance'] = TIP_INFO['Signed within 10 days'];
-  // Info icon after a box title (.kpi-l), text from TIP_INFO[key] (key: the title if not given)
   function withTip(box, right, key) {
     var l = box.querySelector('.kpi-l'), info = l && TIP_INFO[key || l.textContent];
     if (!info) return box;
     l.classList.add('has-tip');
-    l.appendChild(infoTip(l.textContent, info, right));
+    glueTip(l, infoTip(l.textContent, info, right));
     return box;
   }
-  // Fixed titles in the page: Referencing deadline compliance, Live advert coverage, Live application ageing
   (function () {
     document.querySelectorAll('#screen-joseph .rd-head > .kpi-l').forEach(function (l) {
       withTip(l.parentNode, l.textContent === 'Live advert coverage');
@@ -1293,7 +1264,6 @@
   function closeTips() { document.querySelectorAll('.tip.open').forEach(function (x) { x.classList.remove('open'); }); }
   document.addEventListener('click', closeTips);
 
-  // "View list ›" line on a box: opens the list panel (which = 'hd' or 'contracts')
   var LISTS = { hd: null, contracts: null };
   function withList(box, which) {
     var b = el('button', 'kpi-list', 'View list ›');
@@ -1348,8 +1318,6 @@
   document.getElementById('listPanel').addEventListener('click', function (e) { if (e.target === this) closeList(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeList(); closeTips(); } });
 
-  // Numbers fade up once: the class comes off when the animation ends, so switching tabs doesn't replay it
-  // (a hidden tab's numbers fade up the first time it's opened)
   function fadeUpOnce(nodes) {
     nodes.forEach(function (n) {
       n.classList.add('fade-up');
@@ -1365,16 +1333,13 @@
     box.append(el('div', 'kpi-l', label), n);
     return box;
   }
-  // Small grey "updating" under a box whose number isn't worked out for this week yet (data.updating, Web.ts)
   function withUpd(box, on) { if (on) box.appendChild(el('div', 'kpi-upd', 'updating')); return box; }
-  // Red count pill in the side menu, hidden when 0
   function setBadge(id, n) {
     var b = document.getElementById(id);
     n = Number(n) || 0;
     b.textContent = n > 999 ? '999+' : String(n);
     b.hidden = n === 0;
   }
-  // Ring: circle filled to pct (0-100) in the status colour, text in the middle
   function ring(pct, status, centre, small) {
     var r = el('div', 'ring' + (hasStatus(status) ? ' ' + status : ''));
     r.style.setProperty('--p', Math.max(0, Math.min(100, Number(pct) || 0)));
@@ -1384,7 +1349,6 @@
     r.appendChild(inner);
     return r;
   }
-  // Measure row: label left, number and status pill right
   function measureRow(label, num, status) {
     var r = el('div', 'row');
     var right = el('div', 'row-r');
@@ -1400,8 +1364,6 @@
     return h;
   }
 
-  // Lettings team > Callers: per caller a ring (calls today against target), name and calls to go,
-  // then two step bars for this week: Booked and Turned up, sized against the biggest caller
   function renderCallers(callers) {
     var cg = document.getElementById('callers');
     cg.textContent = '';
@@ -1421,7 +1383,6 @@
       var t = el('div', 'ring-t');
       t.appendChild(el('b', 'caller-name', r.person));
       t.appendChild(el('div', 'say' + (hasStatus(r.status) ? ' ' + r.status : ''), say));
-      // Contracts signed this week from viewings this caller booked (hidden when 0)
       var nc = Number(r.contractsThisWeek) || 0;
       if (nc > 0) t.appendChild(el('div', 'cr-ct', fmt(nc) + (nc === 1 ? ' contract' : ' contracts') + ' this week'));
       who.append(ring(r.calls / r.goal * 100, r.status, fmt(r.calls), 'of ' + fmt(r.goal)), t);
@@ -1429,12 +1390,9 @@
       var steps = el('div', 'steps');
       var b = booked(r), u = up(r);
       steps.appendChild(stepBar('Booked', b, max, '', Number(r.viewingsBookedOnline) || 0));
-      // Each ratio sits on the right of its own bar
       var held = r.viewingsTurnedUp ? Number(r.viewingsTurnedUp.total) || 0 : 0;
       steps.appendChild(stepBar('Turned up', u, max, ' up', r.viewingsTurnedUp ? Number(r.viewingsTurnedUp.online) || 0 : 0,
         held > 0 ? fmt(u) + ' of ' + fmt(held) + ' held (' + Math.round(u / held * 100) + '%)' : ''));
-      // Follow-up within 24h of the viewings held: "2 of 3 (67%) · 1 pending", green 100%, amber 70%+, red below.
-      // Viewings under 24h ago without a follow-up yet are pending, not counted.
       var f = r.followUp;
       if (f) {
         var due = f.done + f.missed;
@@ -1448,8 +1406,6 @@
       cg.appendChild(row);
     });
   }
-  // Step bar: label (with "1 online" under it when > 0), track, fill sized against max with the number inside
-  // note: ratio on the right of the bar (e.g. "4 of 4 held (100%)"), in noteStatus colour when given
   function stepBar(label, n, max, cls, online, note, noteStatus) {
     var s = el('div', 'step');
     var l = el('div', 'step-l', label);
@@ -1464,8 +1420,6 @@
     s.append(l, track, nt);
     return s;
   }
-  // Team funnel: Viewings booked -> Turned up (% of booked) -> Holding deposits -> Contracts signed,
-  // centred bars sized against the biggest step, getting darker green down the funnel
   function renderFunnel(data) {
     var cc = data.callerContracts;
     document.getElementById('funnelNote').textContent = (cc
@@ -1499,14 +1453,12 @@
           fmt(fu.done) + ' of ' + fmt(fu.done + fu.missed) + ' within 24h (' + fpct + '%)'));
       }
       if (i === 2 && fu && fu.pending) l.append(' · ' + fmt(fu.pending) + ' pending');
-      // Tab still from last week: "—" and a grey "updating"
       if (x[1] == null && ((i === 2 && UPD.followUp) || (i >= 3 && UPD.pipeline))) l.append(' · ', el('span', 'f-upd', 'updating'));
       st.append(bar, l);
       f.appendChild(st);
     });
     box.appendChild(f);
   }
-  // Conversion rates this week (data.conversion, from Web.ts): label, value, "x of y" note
   function renderConversion(data) {
     var box = document.getElementById('conv');
     box.textContent = '';
@@ -1531,7 +1483,6 @@
       box.appendChild(d);
     });
   }
-  // UK date and time now: { day: 'yyyy-MM-dd', min: minutes after midnight }, whatever the laptop's timezone
   function ukClock() {
     var p = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -1539,7 +1490,6 @@
       .forEach(function (x) { p[x.type] = x.value; });
     return { day: p.year + '-' + p.month + '-' + p.day, min: Number(p.hour) * 60 + Number(p.minute) };
   }
-  // Team calls by day (Mon-Fri this week): bar per day in the calls status colour, dashed line at the team target
   function renderCallsByDay(data) {
     var box = document.getElementById('callsByDay');
     box.textContent = '';
@@ -1547,8 +1497,6 @@
     document.getElementById('byDayNote').textContent = target ? 'Team target ' + fmt(target) + ' a day' : '';
     var top = days.reduce(function (m, d) { return Math.max(m, d.calls || 0); }, target) * 1.12 || 1;
     var chart = el('div', 'byday'), labels = el('div', 'bd-days');
-    // Only today's bar during the working day (until 17:30 UK) is grey "so far". At the weekend, or once
-    // today's day is over, every bar is a finished day in its normal colour.
     var ukNow = ukClock();
     var todayLabel = days.filter(function (d) { return d.day === ukNow.day; })[0] || null;
     var todayOpen = !!todayLabel && ukNow.min < 17 * 60 + 30;
@@ -1558,9 +1506,10 @@
       var col = el('div', 'bd-col' + (st ? ' ' + st : '') + (isToday ? ' today' : ''));
       col.title = d.label + ': ' + (d.calls == null ? 'not yet' : fmt(d.calls) + ' calls' + (isToday ? ' so far' : ''));
       if (d.calls != null) {
-        col.appendChild(el('div', 'bd-n', fmt(d.calls)));
-        if (isToday) col.appendChild(el('div', 'bd-so', 'so far'));
-        var bar = el('div', 'bd-bar');
+        var bar = el('div', 'bd-bar'), tag = el('div', 'bd-tag');
+        tag.appendChild(el('div', 'bd-n', fmt(d.calls)));
+        if (isToday) tag.appendChild(el('div', 'bd-so', 'so far'));
+        bar.appendChild(tag);
         bar.style.height = (d.calls / top * 100) + '%';
         col.appendChild(bar);
       }
@@ -1569,7 +1518,6 @@
     });
     if (target) {
       var line = el('div', 'bd-target');
-      // 18px top padding: the bars area starts under it
       line.style.bottom = 'calc((100% - 18px) * ' + (target / top) + ')';
       line.appendChild(el('span', null, fmt(target)));
       chart.appendChild(line);
@@ -1597,7 +1545,6 @@
     soon.lastChild.remove();
     soon.appendChild(el('div', 'kpi-soon', 'In progress'));
     soon.appendChild(el('div', 'kpi-note', 'Connecting Google reviews'));
-    // Each box compares this week to yesterday with last week to the same weekday (data.trend, from the daily report)
     var tr = data.trend;
     UPD = data.updating || {};
     LISTS.hd = data.hdList || null;
@@ -1607,7 +1554,6 @@
       withInfo(withTrend(viewingsKpi(data), 'viewingsBooked', tr)),
       withInfo(withTrend(turnedUpKpi(data), 'turnedUp', tr)),
       withInfo(followUpKpi(data.followUp, UPD.followUp)),
-      // Team totals from ClickUp "Empty Units"; plain numbers, no status colour yet. "View list ›" opens the rooms.
       withList(withInfo(withUpd(withTrend(kpi('Holding deposits', typeof data.holdingDeposits === 'number' ? fmt(data.holdingDeposits) : '—'),
         'holdingDeposits', tr), typeof data.holdingDeposits !== 'number' && UPD.pipeline)), 'hd'),
       withList(withInfo(withUpd(withTrend(kpi('Contracts signed', typeof data.contractsSigned === 'number' ? fmt(data.contractsSigned) : '—'),
@@ -1625,7 +1571,6 @@
     }
     requestAnimationFrame(fitLettingsTeam);
 
-    // Team cards: Michael and Charm go on Property, everyone else (Joseph) on Lettings
     var PROPERTY_PEOPLE = ['Michael', 'Charm'];
     var groups = {}, order = [];
     team.forEach(function (r) {
@@ -1644,7 +1589,7 @@
     });
     if (!tj.children.length) tj.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
     renderReferencing(data.referencing);
-    renderProductivity(data.productivity);
+    renderProdToday(data.productivityToday || null);
     renderProdWeek(data.productivityWeek);
     renderProd4(data.productivity4);
     renderLeaderboard(data.leaderboard);
@@ -1652,8 +1597,6 @@
     DATA.people = data;
     renderOverview();
   }
-  // Property team card: avatar, name and role; ring for jobs actioned within 2 hrs on the left,
-  // the other rows on the right (number 0 green, otherwise red)
   var ROLES = { Michael: 'Council and landlord jobs', Charm: 'ULM maintenance jobs' };
   var ACTIONED = 'Jobs actioned within 2 hrs (this week)';
   function propertyPersonCard(name, rows) {
@@ -1670,7 +1613,6 @@
     var body = el('div', 'person-body');
     var act = rows.filter(function (r) { return r.measure === ACTIONED; })[0];
     if (act) {
-      // week is "80% (4 of 5)" or "No jobs yet"
       var pct = parseInt(act.week, 10), of = /\((.+)\)/.exec(act.week);
       var left = el('div');
       left.appendChild(ring(isNaN(pct) ? 0 : pct, act.status, isNaN(pct) ? '—' : pct + '%', 'target ' + (act.target || '95%')));
@@ -1682,7 +1624,7 @@
     rows.forEach(function (r) {
       if (r === act) return;
       var n = parseInt(r.week, 10), row = el('div', 'row');
-      var cls = isNaN(n) ? '' : n === 0 ? ' GREEN' : ' RED';   // "No jobs assigned" stays plain
+      var cls = isNaN(n) ? '' : n === 0 ? ' GREEN' : ' RED';
       row.append(el('div', 'row-l', r.measure), el('div', 'num' + cls, r.week));
       list.appendChild(row);
     });
@@ -1694,7 +1636,6 @@
     fillJobs(jobs);
     return c;
   }
-  // Latest jobs: filled from the property data (latestJobs), again whenever either data set loads
   var JOB_PILL = { 'ON TIME': ['GREEN', 'On time'], LATE: ['RED', 'Late'], PENDING: ['AMBER', 'Pending'] };
   function fillJobs(box) {
     var all = (DATA.property || {}).latestJobs;
@@ -1724,7 +1665,6 @@
     body.textContent = '';
     var measures = data.measures || [];
     if (!measures.length) body.appendChild(el('div', 'empty', 'No company measures set up yet.'));
-    // Each measure: ring filled to the %, title, target and this week next to it
     measures.forEach(function (m) {
       var r = el('div', 'ring-row');
       if (m.note) r.title = m.note;
@@ -1747,7 +1687,6 @@
     function fill(id, rows) {
       var body = document.getElementById(id);
       body.textContent = '';
-      // Label left, number right in its status colour (no pill)
       rows.forEach(function (r) {
         var row = el('div', 'row');
         row.append(el('div', 'row-l', r[0]), el('div', 'num' + (hasStatus(r[3]) ? ' ' + r[3] : ''), String(r[1])));
@@ -1771,7 +1710,6 @@
     msBody.textContent = '';
     if (!mst.length) msBody.appendChild(el('div', 'empty ok-empty', 'No open jobs'));
     else {
-      // One arrow per stage: count big, name under it. The biggest stage(s) amber, the rest dark green.
       var row = el('div', 'chevrons');
       mst.forEach(function (s) {
         var ch = el('div', 'chev' + (s.count === maxStage ? ' top' : ''));
@@ -1782,7 +1720,6 @@
       msBody.appendChild(row);
     }
 
-    // Compliance: one bar split by count, red (overdue), amber (due 14 days), grey (due 30 days)
     var c = data.compliance || {}, d = data.deposits || {};
     var cBody = document.getElementById('rowsC');
     cBody.textContent = '';
@@ -1816,7 +1753,6 @@
       kp.appendChild(kpi(k[0], String(k[1] || 0), null, k[2]));
     });
 
-    // Deposits: a row per stage, bar width = count / biggest count, biggest amber; totals underneath
     var dBody = document.getElementById('rowsD');
     dBody.textContent = '';
     var dst = d.stages || [];
@@ -1845,7 +1781,6 @@
     document.getElementById('dot3').className = 'dot';
     document.getElementById('updated3').textContent = 'Updated ' + data.updated;
 
-    // "<count> waiting" pill: green when empty, red when anything is over 24 hrs, amber otherwise
     function inboxSummary(id, list) {
       var summary = document.getElementById(id);
       summary.textContent = '';
@@ -1875,7 +1810,6 @@
     renderOverview();
   }
 
-  // Overview: built from the data the other pages already load. Redrawn each time any of it arrives.
   var DATA = { people: null, company: null, property: null, inbox: null };
   var RANK = { RED: 0, AMBER: 1 };
   function plural(n, one, many) { return fmt(n) + ' ' + (n === 1 ? one : many); }
@@ -1892,7 +1826,6 @@
       ['Coho maintenance message', items.filter(function (m) { return m.type === 'Maintenance'; })]
     ];
   }
-  // One sentence per team measure. Emails waiting are left out: the Inbox items cover them.
   function teamSentence(r) {
     var n = parseInt(r.week, 10);
     switch (r.measure) {
@@ -1903,7 +1836,6 @@
     }
     return r.person + ': ' + r.measure + ' ' + r.week;
   }
-  // Callers' calls alerts only count from 14:00 UK time (Europe/London) on weekdays
   function callAlertsOn() {
     var parts = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', hourCycle: 'h23' })
@@ -1942,11 +1874,9 @@
         add(inboxStatus(list), plural(list.length, l[0], l[0] + 's') + ' waiting' + (late ? ', ' + fmt(late) + ' over 24 hrs' : ''), 'Inbox', 'inbox');
       });
     }
-    // Red first, then Amber; same colour keeps Lettings, Property, Inbox order
     out.sort(function (a, b) { return RANK[a.status] - RANK[b.status] || a.i - b.i; });
     return out.slice(0, 6);
   }
-  // Small section card: 3 rows (label left, number right in its status colour) and "Open ›"
   function sectionCard(title, hash, rows) {
     var c = el('div', 'card');
     var open = el('button', 'open-link', 'Open ›');
@@ -1978,7 +1908,6 @@
     }
 
     var NA = '—';
-    // Lettings: team calls today (Green at target, Amber at 70%), Joseph's tasks and emails
     var rows = DATA.people ? DATA.people.rows || [] : [];
     var callers = rows.filter(function (r) { return r.kind !== 'count' && typeof r.calls === 'number' && r.goal > 0; });
     var calls = 0, goal = 0, off = false;
@@ -2020,11 +1949,6 @@
     );
   }
 
-  // Inbox paging: 5 rows a page, auto-advance every 15s,
-  // Previous/Next pauses auto-advance for 60s. Each card pages on its own.
-  // opts (optional): size = rows a page, auto = false to turn off auto-advance,
-  // empty = function returning the empty-state element, filler = class for padding rows,
-  // padSingle = false to only pad when there is more than one page.
   var PAGE_SIZE = 5;
   function makePager(id, emptyText, renderRow, opts) {
     opts = opts || {};
@@ -2035,15 +1959,12 @@
       var body = document.getElementById('rows' + id);
       body.textContent = '';
       var slice = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-      // Keep the pager's space even with one page, so the layout never jumps.
       var pager = document.getElementById('pager' + id);
-      // padSingle false: a single page shows just its rows, no pager and no empty space.
       if (opts.padSingle === false) pager.hidden = pageCount() < 2;
       else { pager.hidden = false; pager.style.visibility = pageCount() < 2 ? 'hidden' : 'visible'; }
       document.getElementById('page' + id).textContent = (page + 1) + ' of ' + pageCount();
       if (!slice.length) body.appendChild(opts.empty ? opts.empty() : el('div', 'item empty-item', emptyText));
       slice.forEach(function (m) { body.appendChild(renderRow(m)); });
-      // Pad with blank rows so the card is always PAGE_SIZE rows tall.
       if (opts.padSingle !== false || pageCount() > 1)
         for (var k = Math.max(1, slice.length); k < PAGE_SIZE; k++)
           body.appendChild(opts.fillerRow ? opts.fillerRow() : el('div', filler));
@@ -2055,7 +1976,6 @@
       setInterval(function () { if (Date.now() >= pausedUntil && pageCount() > 1) go(1); }, 15 * 1000);
     return {
       set: function (list) { items = list; if (page >= pageCount()) page = 0; draw(); },
-      // Change rows a page (Inbox works this out from the box height)
       setSize: function (n) {
         if (n === PAGE_SIZE) return;
         PAGE_SIZE = n; if (page >= pageCount()) page = 0; draw();
@@ -2063,7 +1983,6 @@
     };
   }
 
-  // One inbox row: bold first line, smaller second line (both cut with "…"), age on the right
   function itemRow(main, second, m, unread) {
     var r = el('div', 'item'), t = el('div', 'item-t');
     var a = el('div', 'item-1', main || '—'); a.title = main || '';
@@ -2071,7 +1990,6 @@
     if (unread) b.appendChild(el('span', 'tag', 'Unread'));
     b.append(second || '');
     t.append(a, b);
-    // Age: hours grey, 1-2 days amber, 3+ days red
     var h = Number(m.hours) || 0;
     r.append(t, el('div', 'age-t' + (h >= 72 ? ' RED' : h >= 24 ? ' AMBER' : ''), m.waiting));
     return r;
@@ -2084,13 +2002,11 @@
     return itemRow(m.from, m.subject, m, m.unread);
   }
   var NOTHING = 'Nothing waiting';
-  // Blank row the same height as a real one (keeps a paged box the same height on every page)
   function inboxFiller() {
     var r = itemRow(' ', ' ', { waiting: ' ' });
     r.classList.add('filler');
     return r;
   }
-  // Phone: 5 a page; a box with fewer gets shorter. Laptop: fitInbox() sets the number from the box height.
   var INBOX_OPTS = { size: 5, padSingle: false, fillerRow: inboxFiller };
   var cohoPager = makePager('3', NOTHING, cohoRow, INBOX_OPTS);
   var cohoMaintPager = makePager('K', NOTHING, cohoRow, INBOX_OPTS);
@@ -2098,9 +2014,7 @@
   var mgmtPager = makePager('G', NOTHING, emailRow, INBOX_OPTS);
   var INBOX_PAGERS = [emailPager, mgmtPager, cohoPager, cohoMaintPager];
 
-  // Laptop (over 760px, 2 columns): the 4 boxes fill the screen under the title, 2 rows of half
-  // the remaining height each, and every box pages by how many rows fit in it (same for all 4).
-  var MAIN_PAD_BOTTOM = 24, PAGER_H = 49;   // .main bottom padding (body.inbox-fit); pager = 12 padding + 36 button + 1 line
+  var MAIN_PAD_BOTTOM = 24, PAGER_H = 49;
   function fitInbox() {
     var grid = document.getElementById('inboxGrid');
     var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -2125,9 +2039,6 @@
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fitInbox); });
 
-  // Referencing and adverts: Joseph's card. Avatar, name and role, then his own two numbers
-  // (open lettings tasks in their status colour; emails waiting red when over 0, green at 0).
-  // The rooms and adverts numbers are in the pipeline and adverts cards next to it.
   function josephCard(name, rows) {
     var c = el('div', 'card');
     var head = el('div', 'person-head');
@@ -2149,7 +2060,6 @@
     c.append(head, nums);
     return c;
   }
-  // Lettings > Referencing and adverts: pipeline arrows (from HD received), adverts card, empty rooms list
   function renderReferencing(ref) {
     var rp = document.getElementById('rowsRP'), ads = document.getElementById('adsBody');
     rp.textContent = ''; ads.textContent = '';
@@ -2160,7 +2070,6 @@
       renderDeadline(null);
       return;
     }
-    // One arrow per stage, count big, name under it; the biggest stage(s) amber
     var st = ref.stages || [];
     var max = st.reduce(function (a, s) { return Math.max(a, s.count); }, 0);
     var row = el('div', 'chevrons');
@@ -2172,11 +2081,9 @@
     });
     rp.appendChild(row);
 
-    // Adverts: "56% of 18 empty rooms have a live advert · target 100%" (green at 100%, amber under), bar, legend
     var noAd = ref.empty - ref.advertised;
     if (!ref.empty) ads.appendChild(el('div', 'empty ok-empty', 'No empty rooms'));
     else {
-      // Big %, then "10 of 20 empty rooms · target 100%", then the bar (green advertised, red no advert)
       var split = el('div', 'split');
       [[ref.advertised, 'var(--green)'], [noAd, 'var(--red)']].forEach(function (x) {
         if (x[0]) { var seg = el('span'); seg.style.flex = String(x[0]); seg.style.background = x[1]; split.appendChild(seg); }
@@ -2184,15 +2091,12 @@
       ads.append(el('div', 'hl-pct ' + (ref.advertisedPct === 100 ? 'GREEN' : ref.advertisedPct >= 70 ? 'AMBER' : 'RED'), ref.advertisedPct + '%'),
         el('div', 'hl-t', fmt(ref.advertised) + ' of ' + fmt(ref.empty) + ' empty rooms · target 100%'), split);
     }
-    // An Empty Units tab from before the portal check has no "Live on" column: say so instead of showing no tags
     document.getElementById('subEU').textContent = fmt(ref.empty) + ' empty, longest first' +
       (ref.portalCheck === false ? ' · portal check not read yet' : '');
     emptyRoomsPager.set(ref.items || []);
     renderDeadline(ref.deadline);
     requestAnimationFrame(fitEmptyRooms);
   }
-  // Laptop: ageing, live applications and empty rooms fill the screen between the small boxes and the pipeline;
-  // both lists page by how many rows fit. Phones: 8 a page and normal scrolling.
   function fitEmptyRooms() {
     var grid = document.getElementById('refGrid');
     var visible = !document.getElementById('screen-joseph').hidden;
@@ -2218,7 +2122,6 @@
     pager.setSize(Math.max(3, Math.floor(avail / Math.max(rowH, 1))));
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fitEmptyRooms); });
-  // Laptop (over 760px, 2 columns): Lettings team fills the screen under the top boxes. Phones scroll as normal.
   function fitLettingsTeam() {
     var grid = document.getElementById('ltGrid');
     var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -2230,9 +2133,7 @@
     grid.style.setProperty('--lt-off', (grid.getBoundingClientRect().top + window.scrollY + MAIN_PAD_BOTTOM) + 'px');
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fitLettingsTeam); });
-  // Overview > Leaderboard (data.leaderboard from Web.ts leaderboardData). Also fills the banner on Overview > Today.
   var LB = null;
-  // Prize amounts (£25, £10, £5) on the Weekly awards card and the winner card. false = hidden for now.
   var SHOW_PRIZES = false;
   var LB_HOW = [['Outbound call', 'calls'], ['Viewing booked', 'booked'], ['Viewing attended', 'attended'],
     ['Holding deposit', 'deposits'], ['Contract signed', 'contracts'], ['Google review', 'reviews']];
@@ -2243,14 +2144,12 @@
     return av;
   }
   function weekOf(iso) { return 'Week of ' + dayLabel(iso).replace(/^\w+ /, ''); }
-  // "1d 4h 12m left" until Friday 5:00pm UK
   function countdown(deadline) {
     var ms = deadline - Date.now();
     if (ms <= 0) return 'Week closed';
     var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
     return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + (m % 60) + 'm left';
   }
-  // Line icons (same style as the side menu): stroke currentColor, width 2, round caps, 18px, no fill
   var ICONS = {
     trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/>' +
       '<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>' +
@@ -2267,7 +2166,6 @@
     w.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' + ICONS[name] + '</svg>';
     return w;
   }
-  // Points that count up from 0 when the Leaderboard tab opens (playLeaderboard)
   function countUp(e, to, suffix) {
     e.className = (e.className ? e.className + ' ' : '') + 'lb-up';
     e.setAttribute('data-to', String(Number(to) || 0));
@@ -2277,9 +2175,7 @@
   }
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lbPlayed = false, lbFaded = false;
-  var LB_LASTWIN = false, LB_DONE = false;   // the winner card is showing last week's winner (start of the week, no points yet)
-  // Tab opens: points count up (1 second), league bars grow, and the winner gets a 3-second confetti burst.
-  // Not on the 5-minute data refreshes, and nothing at all with reduced motion.
+  var LB_LASTWIN = false, LB_DONE = false;
   function playLeaderboard() {
     var scr = document.getElementById('screen-leader');
     if (!LB || scr.hidden || REDUCED) return;
@@ -2298,7 +2194,6 @@
       if (k < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    // Always end on the real numbers (e.g. if the browser pauses animation frames)
     setTimeout(function () {
       nodes.forEach(function (n) { n.textContent = pts(Number(n.getAttribute('data-to'))) + n.getAttribute('data-suffix'); });
     }, 1100);
@@ -2331,10 +2226,7 @@
       lead.appendChild(el('div', 'empty', 'No callers set up yet.'));
       return;
     }
-    // done: this week's winner is saved (Fri 5pm to Sunday). On Monday showWinner is last week's winner: shown below as
-    // "Last week's winner", the same as any time this week before someone has points.
     var L = lb.leader, S = lb.second, done = !!lb.showWinner && lb.showWinner.week === lb.weekStart;
-    // Start of the week: until someone has points, the card shows last week's winner (with confetti), not a 0-point leader
     var noPts = !lb.callers.some(function (c) { return c.points > 0; });
     var lastW = done ? null : noPts && lb.lastWeekWinner ? lb.lastWeekWinner
       : lb.showWinner ? lb.showWinner : null;
@@ -2343,7 +2235,6 @@
     var top = done ? { name: lb.showWinner.winner, points: lb.showWinner.points }
       : lastW ? { name: lastW.winner, points: lastW.points } : L;
 
-    // Banner (Overview > Today)
     banner.hidden = false;
     var first = el('span');
     first.append(icon('trophy', 'lb-bi'), (done ? 'This week\'s winner: ' : lastW ? 'Last week\'s winner: ' : 'Leading this week: '),
@@ -2353,7 +2244,6 @@
       el('span', 'lb-dim', done ? 'Salesperson of the Week' : lb.closed ? 'Week closed, saving the winner…' : 'Winner Fri 5:00pm'));
     banner.appendChild(el('span', 'lb-link', 'See leaderboard ›'));
 
-    // Leading this week
     var lh = el('div', 'lb-lead-l');
     lh.append(icon('trophy', 'lb-glow'), done ? 'This week\'s winner: ' + top.name : lastW ? 'Last week\'s winner' : 'Leading this week');
     lead.appendChild(lh);
@@ -2376,7 +2266,6 @@
     else cd.append('Winner Fri 5:00pm · ', el('b', 'lb-cd', countdown(lb.deadline)));
     lead.appendChild(cd);
 
-    // How points work
     var how = document.getElementById('lbHow');
     LB_HOW.forEach(function (x) {
       var d = el('div');
@@ -2384,14 +2273,11 @@
       how.appendChild(d);
     });
 
-    // Weekly awards: [icon, title, who so far, prize]
     var aw = document.getElementById('lbAwards');
     var A = lb.activity, I = lb.improved;
-    // An award with nothing to show yet (0 points, 0 calls) shows "—"
     var sales = done ? top.name + ' · ' + pts(top.points) + ' pts' : noPts ? '—' : L.name + ' · ' + pts(L.points) + ' pts so far';
     var actOk = !!(A && A.calls > 0), impOk = !!(I && !noPts && I.up !== 0);
     [['trophy', 'Salesperson of the Week', sales, '£25', sales !== '—', 'most points'],
-     // Top Closer = most holding deposits: "In progress" until deposits are linked to callers
      ['key', 'Top Closer', 'In progress', '£10', false, 'most holding deposits', 'Most holding deposits'],
      ['phone', 'Activity Champion', actOk ? A.name + ' · ' + fmt(A.calls) + ' calls' : '—', '£5', actOk, 'most outbound calls'],
      ['trend', 'Most Improved', impOk ? I.name + ' · ' + (I.up >= 0 ? '+' : '') + pts(I.up) + ' pts on ' + pts(I.avg)
@@ -2413,14 +2299,9 @@
       aw.appendChild(r);
     });
 
-    // League table (This week / This month switch)
     drawLeague();
 
-    // Past winners
     var past = document.getElementById('lbPast');
-    // Every week saved in Leaderboard History, newest first, this week too once it's saved:
-    // "Week of 30 Nov · Myriam" and the points on the right. Month champions in gold: "December champion · Myriam".
-    // "First winner Fri 5pm" only while the history is empty.
     var winners = lb.winners || lb.pastWinners || [];
     if (!winners.length) past.appendChild(el('div', 'empty', 'First winner Fri 5pm'));
     else winners.forEach(function (w) {
@@ -2433,7 +2314,6 @@
     });
     renderStandards(lb);
   }
-  // League table: this week (lb.callers) or this month (lb.month.callers, WEEKS WON instead of REVIEWS)
   var LB_MODE = 'week';
   var LB_INFO = {
     week: ['Points this week, Mon 00:00 UK to now. The leader at Fri 5pm is Salesperson of the Week.',
@@ -2459,7 +2339,6 @@
     });
     if (!list.length) { wrap.appendChild(el('div', 'empty', month ? 'This month isn\u2019t loaded yet.' : 'No callers set up yet.')); return; }
     var max = list.reduce(function (mx, c) { return Math.max(mx, c.points); }, 0) || 1;
-    // Everyone on 0 points (start of the week or month): no ranks or medals, callers A to Z, a grey note
     var zero = !list.some(function (c) { return c.points > 0; });
     if (zero) {
       list = list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
@@ -2474,7 +2353,6 @@
       var rk = el('td');
       if (!zero) rk.appendChild(el('span', 'lb-rank' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)));
       var nm = el('td'), w = el('div', 'who'); w.append(avatarEl(c.name), c.name); nm.appendChild(w);
-      // Places moved since the last saved rank (data from Web.ts leaderboardData): ▲1 green, ▼1 red, nothing for 0
       if (!zero && typeof c.move === 'number' && c.move !== 0) {
         var mv = el('span', 'lb-move ' + (c.move > 0 ? 'up' : 'down'), (c.move > 0 ? '▲' : '▼') + Math.abs(c.move));
         mv.title = (c.move > 0 ? 'Up ' : 'Down ') + Math.abs(c.move) + (Math.abs(c.move) === 1 ? ' place' : ' places') + ' since yesterday';
@@ -2489,7 +2367,6 @@
        [month ? fmt(c.weeksWon || 0) : dash(c.reviews)]].forEach(function (x) {
         tr.appendChild(el('td', 'r' + (x[0] === '–' ? ' dash' : ''), x[0]));
       });
-      // Avg call this week: red under 0:30
       var ac = el('td', 'r');
       ac.appendChild(el('span', 'num' + (c.avgCall !== null && c.avgCall < 30 ? ' RED' : ''), mss(c.avgCall)));
       tr.appendChild(ac);
@@ -2504,7 +2381,6 @@
     LB_MODE = b.getAttribute('data-v');
     drawLeague();
   });
-  // Minimum standards per caller (this week)
   function renderStandards(lb) {
     var st = el('table', 'lb-table'), sh = el('thead'), shr = el('tr'), sb = el('tbody');
     ['Caller', 'Calls today (80)', 'Calls this week (400)', 'CRM updates', 'Viewing attendance (70%)', 'Follow-up (100%)']
@@ -2527,7 +2403,6 @@
       tr.appendChild(el('td', 'dash', '–'));
       tr.appendChild(at.pct === null || at.pct === undefined ? el('td', 'dash', '– no viewings held')
         : cell(at.pct + '%', '(' + fmt(c.attended) + ' of ' + fmt(c.held) + ')', at.status));
-      // Follow-up within 24h of viewings held, target 100% (pending ones not counted yet)
       var fu = s.followUp || {};
       tr.appendChild(fu.pct === null || fu.pct === undefined
         ? el('td', 'dash', fu.pending ? '– ' + fmt(fu.pending) + ' pending' : '– none due')
@@ -2538,114 +2413,294 @@
     document.getElementById('lbStd').appendChild(st);
     if (!lbPlayed) requestAnimationFrame(playLeaderboard);
   }
-  // Countdown ticks every 30 seconds
   setInterval(function () {
     if (!LB) return;
     document.querySelectorAll('.lb-cd').forEach(function (e) { e.textContent = countdown(LB.deadline); });
   }, 30 * 1000);
   document.getElementById('lbBanner').addEventListener('click', function () { setHash('overview/leaderboard'); });
 
-  // Lettings > Productivity: today's calls per caller (data.productivity, from Web.ts productivityData).
-  // Weekends and weekdays before the first activity: the last working day (p.past, p.shownDay 'Fri 4 Dec').
-  // Times in the data are minutes after 09:00. The timeline bar runs 07:00-20:00 UK (-120 to 660, 780 minutes),
-  // the same window as First / last; gaps and downtime are worked out for 09:00-17:30 only.
-  var TL_FROM = -120, DAY_MIN = 780;
-  function durText(sec) {           // 45s, 12m, 1h 05m
+  function durText(sec) {
     if (sec == null) return '—';
     sec = Math.round(sec);
     if (sec < 60) return sec + 's';
     var m = Math.round(sec / 60);
     return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + ('0' + m % 60).slice(-2) + 'm';
   }
-  function mss(sec) {               // 1:23
+  function mss(sec) {
     if (sec == null) return '—';
     sec = Math.round(sec);
     return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2);
   }
-  // Colours: avg gap under 1 min green, 1-10 min amber, over 10 red; downtime over 1h red, over 30 min amber;
-  // avg call under 0:30 red; longest gap over 30 min red, over 15 amber
-  function gapSt(s) { return s == null ? '' : s < 60 ? 'GREEN' : s <= 600 ? 'AMBER' : 'RED'; }
-  function downSt(s) { return s > 3600 ? 'RED' : s > 1800 ? 'AMBER' : 'GREEN'; }
-  function callSt(s) { return s == null ? '' : s < 30 ? 'RED' : 'GREEN'; }
-  function longSt(s) { return s == null ? '' : s > 1800 ? 'RED' : s > 900 ? 'AMBER' : 'GREEN'; }
-  function renderProductivity(p) {
-    var kp = document.getElementById('prodKpis'), g = document.getElementById('prodGrid');
-    kp.textContent = ''; g.textContent = '';
-    var dayLbl = document.getElementById('prodDay');
-    dayLbl.hidden = !(p && p.past);
-    dayLbl.textContent = p && p.past ? 'Showing ' + p.shownDay + ' (last working day)' : '';
-    if (!p || p.off) {
-      g.appendChild(el('div', 'card empty', p && p.off ? 'Weekend: Productivity shows weekdays, activity 07:00 to 20:00 UK.' : 'No data yet.'));
-      requestAnimationFrame(fitProductivity);
+  var PT = null, PT_AGENT = null;
+  function ptMin(t) { var p = String(t || '0:0').split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
+  function ptDur(min) { return min == null ? '—' : !min ? '0m' : durText(min * 60); }
+  function ptWho(name) {
+    var w = el('div', 'pt-who'), av = el('span', 'avatar', name.charAt(0).toUpperCase());
+    av.style.background = 'hsl(' + hue(name) + ' 45% 70%)';
+    w.append(av, el('span', null, name));
+    return w;
+  }
+  function ptSec(title) {
+    var s = el('div', 'pt-sec');
+    s.appendChild(el('h2', null, title));
+    return s;
+  }
+  function ptCard(title, right) {
+    var c = el('div', 'card'), h = el('div', 'card-head');
+    h.appendChild(el('h3', null, title));
+    if (right) h.appendChild(right);
+    c.appendChild(h);
+    return c;
+  }
+  function ptLegend(items) {
+    var k = el('div', 'legend pt-legend');
+    items.forEach(function (x) {
+      var s = el('span'), i = el('i', x[2] || null);
+      if (x[0]) i.style.background = x[0];
+      s.append(i, x[1]);
+      k.appendChild(s);
+    });
+    return k;
+  }
+  function renderProdToday(d) {
+    if (d !== undefined) PT = d;
+    var box = document.getElementById('prodToday'), frame = document.getElementById('prodFrame');
+    box.textContent = '';
+    var ag = (PT && PT.agents) || [];
+    if (!ag.length) {
+      frame.textContent = '';
+      box.appendChild(el('div', 'card empty', PT && PT.error ? 'Could not load today\u2019s productivity.' : 'No data yet.'));
       return;
     }
-    var cs = p.callers || [];
-    var calls = kpi(p.past ? 'Calls' : 'Calls today', fmt(p.calls));
-    calls.appendChild(el('div', 'kpi-note', fmt(p.outbound) + ' outbound · ' + cs.length + ' callers' +
-      (typeof p.messages === 'number' ? ' · ' + fmt(p.messages) + (p.messages === 1 ? ' message' : ' messages') + ' sent' : '')));
-    var talk = kpi('Talk time', durText(p.talk));
-    talk.appendChild(el('div', 'kpi-note', 'All callers, connected calls'));
-    var avg = kpi('Avg call', mss(p.avgCall), null, callSt(p.avgCall));
-    avg.appendChild(el('div', 'kpi-note', 'Connected calls only'));
-    var down = kpi('Downtime', durText(p.downtime), null, 'RED');
-    down.appendChild(el('div', 'kpi-note', 'Gaps over 5 min, all callers'));
-    var lg = p.longestGap;
-    var long = kpi('Longest gap', lg ? durText(lg.sec) : '—', null, 'RED');
-    if (lg) long.appendChild(el('div', 'kpi-note', lg.who + ' · ' + lg.from + '–' + lg.to));
-    kp.append(withTip(calls, false, 'Calls'), withTip(talk), withTip(avg), withTip(down), withTip(long, true));
-
-    cs.forEach(function (c) {
-      var card = el('div', 'card');
-      var head = el('div', 'pc-head');
-      var av = el('span', 'avatar', c.name.charAt(0).toUpperCase());
-      av.style.background = 'hsl(' + hue(c.name) + ' 45% 70%)';
-      head.append(av, el('b', null, c.name));
-      if (c.flag) head.appendChild(el('span', 'pill ' + c.flag.status, c.flag.text));
-      var none = !c.calls;
-      var stats = el('div', 'pc-stats');
-      // 6 a row. Top: Calls, Messages sent, Connected, Short calls, Talk time, Avg call.
-      // Bottom: Different contacts, Avg gap, Longest gap, Downtime, First / last activity (2 boxes wide)
-      [[fmt(c.calls), 'Calls', '', fmt(c.outbound) + ' out'],
-       [typeof c.messages === 'number' ? fmt(c.messages) : '—', 'Messages sent', '', ''],
-       [fmt(c.connected), 'Connected', '', c.calls ? Math.round(c.connected / c.calls * 100) + '% of calls' : '', '', '', true],
-       [c.connected && c.shortCalls != null ? Math.round(c.shortCalls / c.connected * 100) + '%' : '—', 'Short calls', '',
-        c.connected && c.shortCalls != null ? fmt(c.shortCalls) + ' under 10s' : '', '', '', true],
-       [none ? '—' : durText(c.talk), 'Talk time', '', ''],
-       [mss(c.avgCall), 'Avg call', callSt(c.avgCall), ''],
-       [fmt(c.contacts), 'Different contacts', '', ''],
-       [c.avgGap >= 3600 ? durText(c.avgGap) : mss(c.avgGap), 'Avg gap', gapSt(c.avgGap), ''],   // 1h 12m from an hour
-       [c.longestGap ? durText(c.longestGap.sec) : '—', 'Longest gap', c.longestGap ? longSt(c.longestGap.sec) : '',
-        c.longestGap ? c.longestGap.from + '–' + c.longestGap.to : '', '', '', true],
-       [durText(c.downtime), 'Downtime', c.longestGap ? downSt(c.downtime) : '', c.gapsOver5 ? c.gapsOver5 + ' over 5 min' : '', '', '', true],
-       // Red if the first activity was after 09:15, or the last before 17:00 once the day is over
-       [c.firstActivity ? c.firstActivity + '–' + c.lastActivity : '—', 'First / last', c.activityStatus || '', '', '', 'pc-times', false, true]
-      ].forEach(function (x, i) {
-        var s = el('div', 'pc-stat' + (x[2] ? ' ' + x[2] : '') + (x[7] ? ' pc-wide' : ''));
-        var l = el('div', 'pc-lab');
-        l.appendChild(el('span', null, x[1]));
-        // Info icon right after the label (the last 2 boxes of a row open the popup leftwards)
-        if (TIP_INFO[x[1]]) l.appendChild(infoTip(x[1], TIP_INFO[x[1]], i < 6 ? i >= 4 : i >= 9));
-        // x[6]: the note goes on a small grey line under the number (so it isn't cut off), else next to the label
-        if (x[3] && !x[6]) l.appendChild(el('small', null, '· ' + x[3]));
-        l.title = x[1] + (x[3] ? ' · ' + x[3] : '');
-        var num = el('b', x[5] || null, x[0]);
-        if (x[4]) num.appendChild(el('small', null, x[4]));
-        s.append(l, num);
-        if (x[6]) {
-          var under = el('div', 'pc-under', x[3] || ' ');
-          under.title = x[3] || '';
-          s.appendChild(under);
-        }
-        stats.appendChild(s);
-      });
-      card.append(head, stats, timeline(c.segments || [], p.now, c.messageMarks || []));
-      g.appendChild(card);
-    });
-    requestAnimationFrame(fitProductivity);
+    var first = ag.reduce(function (m, a) { return ptMin(a.timeFrame.dayStart) < ptMin(m.timeFrame.dayStart) ? a : m; }, ag[0]);
+    frame.textContent = first.timeFrame.label;
+    if (!ag.some(function (a) { return a.name === PT_AGENT; })) PT_AGENT = ag[0].name;
+    box.append(ptSec('Team'), ptStandard(ag), ptCallsTable(ag), ptHeat(ag), ptTwo(ag),
+      ptSec('Management'), ptMgmt(ag));
   }
-  // Productivity > This week vs last (data.productivityWeek, from Web.ts productivityWeekData): one row per agent,
-  // averages per working day, and under each number last week's: "▲ from 52". Arrow = which way it moved (▲ up, ▼ down), colour green = better, red = worse,
-  // grey "=" = the same. Better = higher calls, talk time, avg call, contracts per 100 calls; lower avg gap, downtime.
+  function ptBar(label, n, target, text, expected) {
+    var r = target ? n / target : 0, byNow = expected != null && expected < target;
+    var e = byNow ? (expected > 0 ? n / expected : 1) : r, st = e >= 1 ? 'GREEN' : e >= (byNow ? 0.7 : 0.8) ? 'AMBER' : 'RED';
+    var w = el('div', 'pt-bar ' + st), l = el('div', 'pt-bar-l'), t = el('div', 'pt-track'), f = el('i');
+    l.append(el('span', null, label), el('b', null, text));
+    f.style.width = Math.min(100, r * 100) + '%';
+    t.appendChild(f);
+    if (byNow) {
+      var m = el('span', 'pt-mark');
+      m.style.left = (expected / target * 100) + '%';
+      m.title = 'Where they should be by now: ' + (label.indexOf('Time') === 0 ? ptDur(expected) : fmt(Math.round(expected)));
+      t.appendChild(m);
+    }
+    w.append(l, t);
+    return w;
+  }
+  function ptStandard(ag) {
+    var g = el('div', 'grid pt-std');
+    ag.forEach(function (a) {
+      var s = a.standard, st = s.status === 'Met' || s.status === 'On track' ? 'GREEN' : s.status === 'Close' || s.status === 'Behind' ? 'AMBER' : 'RED';
+      var c = el('div', 'card'), h = el('div', 'card-head');
+      h.append(ptWho(a.name), el('span', 'pill ' + st, s.status));
+      var live = s.dayOver === false;
+      c.append(h, ptBar('Calls (in + out)', s.calls, s.callTarget, fmt(s.calls) + ' of ' + fmt(s.callTarget), live ? s.expectedCalls : null),
+        ptBar('Time on the phone', s.talkMin, s.talkTargetMin, ptDur(s.talkMin) + ' of ' + ptDur(s.talkTargetMin), live ? s.expectedTalkMin : null));
+      g.appendChild(c);
+    });
+    return g;
+  }
+  function ptCallsTable(ag) {
+    var c = ptCard('Calls today');
+    c.appendChild(el('div', 'pt-note', 'Out = calls they made · In = calls they received · Connected = answered calls, in and out together'));
+    var wrap = el('div', 'lb-wrap'), tb = el('table', 'lb-table'), th = el('thead'), hr = el('tr'), body = el('tbody');
+    [['Agent'], ['Out', 'r'], ['In', 'r'], ['Connected', 'r'], ['Unique people', 'r'], ['Connection rate (out)', 'r'],
+     ['Calls per hour', 'r'], ['Calls per 30 min', 'r'], ['Talk time', 'r']].forEach(function (x) { hr.appendChild(el('th', x[1] || null, x[0])); });
+    th.appendChild(hr);
+    ag.forEach(function (a) {
+      var k = a.counts, tr = el('tr'), who = el('td');
+      who.appendChild(ptWho(a.name));
+      tr.appendChild(who);
+      [fmt(k.out), fmt(k.in), fmt(k.connected) + ' (' + fmt(k.connectedIn) + ' in, ' + fmt(k.connectedOut) + ' out)', fmt(k.uniquePeople),
+       k.connectionRate == null ? '—' : k.connectionRate + '%', a.rate.perHour == null ? '—' : a.rate.perHour,
+       a.rate.per30 == null ? '—' : a.rate.per30, ptDur(a.talkMin)].forEach(function (v) { tr.appendChild(el('td', 'r', String(v))); });
+      body.appendChild(tr);
+    });
+    tb.append(th, body);
+    wrap.appendChild(tb);
+    c.appendChild(wrap);
+    return c;
+  }
+  function ptHeat(ag) {
+    var c = ptCard('Calls per hour', ptLegend([['var(--green)', '10+'], ['var(--amber)', '6 to 9'], ['var(--red)', '0 to 5'],
+      ['var(--off)', 'Lunch'], ['', 'Hour in progress', 'pt-inprog']]));
+    var sc = el('div', 'pt-scroll'), g = el('div', 'pt-heat');
+    g.appendChild(el('span'));
+    (ag[0].hourly || []).forEach(function (h) { g.appendChild(el('span', 'pt-hh', h.hour)); });
+    ag.forEach(function (a) {
+      var to = ptMin(a.timeFrame.to);
+      g.appendChild(el('span', 'pt-hn', a.name));
+      (a.hourly || []).forEach(function (h) {
+        var start = Number(h.hour) * 60, later = start >= to, cls, txt = fmt(h.calls);
+        if (h.lunch) { cls = 'OFF pt-lunch'; txt = 'Lunch'; }
+        else if (later) { cls = 'pt-later'; txt = ''; }
+        else if (!h.done) cls = 'pt-now';
+        else cls = h.calls >= 10 ? 'GREEN' : h.calls >= 6 ? 'AMBER' : 'RED';
+        var b = el('span', 'pt-hb ' + cls, txt);
+        b.title = a.name + ', ' + h.hour + ':00 · ' + (later ? 'not reached yet' : h.halves.map(function (x) {
+          return x.from + ': ' + (x.lunch ? 'lunch' : fmt(x.calls) + (x.calls === 1 ? ' call' : ' calls'));
+        }).join(' · ') + (h.done ? '' : ' (so far)'));
+        g.appendChild(b);
+      });
+    });
+    sc.appendChild(g);
+    c.appendChild(sc);
+    return c;
+  }
+  function ptTwo(ag) {
+    var g = el('div', 'grid pt-two');
+    var len = ptCard('Call length', el('span', 'head-note', 'Answered calls only'));
+    ag.forEach(function (a) {
+      var L = a.lengths, row = el('div', 'pt-len'), bar = el('div', 'pt-stack');
+      L.bands.forEach(function (b, i) {
+        if (!b.calls) return;
+        var p = el('i', 'b' + i, fmt(b.calls));
+        p.style.flex = b.calls + ' 1 0px';
+        p.title = a.name + ': ' + b.label + ', ' + fmt(b.calls) + (b.calls === 1 ? ' call' : ' calls');
+        bar.appendChild(p);
+      });
+      var pct = L.pctUnder10;
+      row.append(el('span', 'pt-hn', a.name), bar, el('b', pct != null && pct >= 50 ? 'RED' : null, pct == null ? 'No calls' : pct + '% short'));
+      len.appendChild(row);
+    });
+    var key = el('div', 'pt-key');
+    (ag[0].lengths.bands || []).forEach(function (b, i) {
+      var s = el('span');
+      s.append(el('i', 'b' + i), b.label);
+      key.appendChild(s);
+    });
+    len.appendChild(key);
+
+    var col = el('div', 'pt-col'), mc = ptCard('Missed calls in');
+    ag.forEach(function (a) {
+      var m = a.missed, row = el('div', 'pt-miss'), h = el('div', 'card-head');
+      h.style.marginBottom = '0';
+      h.append(ptWho(a.name), el('span', 'head-note', m.count ? m.count + (m.count === 1 ? ' missed caller' : ' missed callers') : ''));
+      row.appendChild(h);
+      if (!m.count) row.appendChild(el('div', 'pt-ml', 'None today'));
+      m.list.forEach(function (x) {
+        var st = x.returned ? 'GREEN' : x.pending ? 'AMBER' : 'RED';
+        var what = x.returned ? 'returned in ' + (x.tookMin ? ptDur(x.tookMin) : 'under 1m') + ' by ' + x.returnedBy
+          : x.pending ? 'pending' : 'not returned';
+        row.appendChild(el('div', 'pt-ml ' + st, '1 missed caller at ' + x.times.join(', ') +
+          (x.calledTimes > 1 ? ' (called ' + x.calledTimes + ' times)' : '') + ', ' + what));
+      });
+      mc.appendChild(row);
+    });
+    var rep = ptCard('Same number called again and again'), any = false;
+    rep.classList.add('pt-rep');
+    ag.forEach(function (a) {
+      (a.repeated || []).forEach(function (r) {
+        any = true;
+        var li = el('div', 'pt-ml RED');
+        li.append(el('b', null, a.name + ' · ' + r.number), ' called ' + r.calls + ' times, none answered · last ' + r.last);
+        rep.appendChild(li);
+      });
+    });
+    if (!any) rep.appendChild(el('div', 'pt-ml', 'None today'));
+    var left = el('div', 'pt-col');
+    left.append(len, rep);
+    col.appendChild(mc);
+    g.append(left, col);
+    return g;
+  }
+  function ptMgmt(ag) {
+    var g = el('div', 'grid pt-mg');
+    var a = ag.filter(function (x) { return x.name === PT_AGENT; })[0] || ag[0];
+    var pills = el('div', 'p4-pills');
+    pills.setAttribute('role', 'group');
+    pills.setAttribute('aria-label', 'Agent');
+    ag.forEach(function (x) {
+      var b = el('button', x.name === a.name ? 'on' : null, x.name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', x.name === a.name ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (x.name === PT_AGENT) return;
+        PT_AGENT = x.name;
+        renderProdToday();
+      });
+      pills.appendChild(b);
+    });
+    var D = a.downtime, tot = D.totalMin || 0, tf = a.timeFrame;
+    var dc = ptCard('Downtime', ptLegend([['var(--red)', 'Gap of 5 min or more'], ['var(--off)', 'Lunch']]));
+    dc.append(pills, el('div', 'pt-total' + (tot >= 120 ? ' RED' : ''), ptDur(tot)),
+      el('div', 'pt-sub', a.name + ' · gaps of 5 min or more, ' + tf.dayStart + ' to ' + tf.to + ', lunch not counted'));
+    var s0 = ptMin(tf.dayStart), s1 = ptMin(tf.to), span = Math.max(1, s1 - s0);
+    var lunch = String(tf.lunch || '').split(' to '), l0 = ptMin(lunch[0]), l1 = ptMin(lunch[1]);
+    var tl = el('div', 'pt-tl');
+    var put = function (f, t, cls, tip) {
+      var x0 = Math.max(f, s0), x1 = Math.min(t, s1);
+      if (x1 <= x0) return;
+      var i = el('i', cls);
+      i.style.left = (x0 - s0) / span * 100 + '%';
+      i.style.width = (x1 - x0) / span * 100 + '%';
+      i.title = tip;
+      tl.appendChild(i);
+    };
+    put(l0, l1, 'l', 'Lunch ' + tf.lunch);
+    D.rows.forEach(function (r) { put(ptMin(r.from), ptMin(r.to), 'g', r.from + ' to ' + r.to + ', ' + ptDur(r.min)); });
+    var tll = el('div', 'pt-tll');
+    tll.append(el('span', null, tf.dayStart), el('span', null, s1 > s0 ? tf.to + ' (now)' : ''));
+    var tb = el('table', 'lb-table pt-dt'), th = el('thead'), hr = el('tr'), body = el('tbody');
+    [['From'], ['To'], ['Length', 'r']].forEach(function (x) { hr.appendChild(el('th', x[1] || null, x[0])); });
+    th.appendChild(hr);
+    var rows = D.rows.map(function (r) { return { f: ptMin(r.from), r: r }; });
+    if (l0 < s1 && l1 > s0) rows.push({ f: l0, lunch: true });
+    rows.sort(function (x, y) { return x.f - y.f || (x.lunch ? 1 : -1); });
+    rows.forEach(function (x) {
+      var tr = el('tr', x.lunch ? 'pt-lunch' : null);
+      if (x.lunch) tr.append(el('td', null, lunch[0]), el('td', null, lunch[1]), el('td', 'r', 'Lunch, not counted'));
+      else {
+        var f = el('td', null, x.r.from);
+        if (x.r.from === tf.dayStart) f.appendChild(el('small', null, ' (start of day)'));
+        tr.append(f, el('td', null, x.r.to), el('td', 'r', ptDur(x.r.min)));
+      }
+      body.appendChild(tr);
+    });
+    if (!D.rows.length) {
+      var none = el('tr'), td = el('td', null, 'No gaps of 5 min or more');
+      td.colSpan = 3;
+      none.appendChild(td);
+      body.appendChild(none);
+    }
+    var tr = el('tr', 'pt-tot');
+    tr.append(el('td', null, 'Total'), el('td'), el('td', 'r', ptDur(tot)));
+    body.appendChild(tr);
+    tb.append(th, body);
+    var wrap = el('div', 'pt-dtw');
+    wrap.appendChild(tb);
+    var meta = el('div', 'pt-meta');
+    [['First call', D.firstCall || '—'], ['Last call', D.lastCall || '—'], ['Average gap', ptDur(D.avgGapMin)],
+     ['Longest gap', ptDur(D.longestMin)], ['Gaps over 5 min', fmt(D.over5)], ['Gaps over 15 min', fmt(D.over15)]].forEach(function (x) {
+      var s = el('span');
+      s.append(x[0] + ' ', el('b', null, String(x[1])));
+      meta.appendChild(s);
+    });
+    dc.append(tl, tll, wrap, meta);
+
+    var col = el('div', 'pt-col'), n = 0;
+    var ac = ptCard('Red alerts today');
+    ag.forEach(function (x) {
+      (x.alerts || []).forEach(function (al) {
+        n++;
+        var r = el('div', 'pt-al');
+        r.append(el('b', null, x.name), el('span', null, al.text));
+        ac.appendChild(r);
+      });
+    });
+    if (n) ac.firstChild.appendChild(el('span', 'pill RED', n + (n === 1 ? ' alert' : ' alerts')));
+    else ac.appendChild(el('div', 'pt-ml GREEN', 'No red alerts today'));
+    col.append(ac, el('div', 'pt-soon', 'Coming with clock in and out: working hours, login and logout, breaks, after-call admin, schedule adherence, occupancy.'));
+    g.append(dc, col);
+    return g;
+  }
   var PROD_MODE = 'today';
   var PW_INFO = ['Each agent\u2019s average per working day: the finished weekdays (today once it\u2019s over at 20:00) they made calls ' +
     'or sent messages. Same rules as Today: activity 07:00 to 20:00 UK, gaps 09:00 to 17:30, downtime = gaps over 5 min. ' +
@@ -2654,7 +2709,6 @@
   function renderProdWeek(w) {
     var box = document.getElementById('prodWeek');
     box.textContent = '';
-    // w.shifted: no finished day this week yet (Monday until 20:00), so last week against the week before
     var sh = !!(w && w.shifted);
     var head = el('div', 'card-head'), h = el('h3', null, sh ? 'Each agent, last week vs the week before' : 'Each agent, this week vs last week');
     h.appendChild(infoTip('This week vs last', PW_INFO, false, 'tip-h'));
@@ -2670,7 +2724,6 @@
     }
     var gapTxt = function (s) { return s >= 3600 ? durText(s) : mss(s); };
     var per = function (v) { return String(v); };
-    // [field, format, higher is better]
     var pct = function (v) { return v + '%'; };
     var COLS = [['callsPerDay', fmt, true], ['talkPerDay', durText, true], ['avgCall', mss, true], ['shortPct', pct, false],
       ['avgGap', gapTxt, false], ['downPerDay', durText, false], ['per100', per, true]];
@@ -2711,14 +2764,13 @@
     var wk = PROD_MODE === 'week', w4 = PROD_MODE === 'weeks4';
     document.getElementById('prodWeek').style.display = wk ? '' : 'none';
     document.getElementById('prod4').style.display = w4 ? '' : 'none';
-    ['prodKpis', 'prodGrid', 'prodFoot', 'prodDay'].forEach(function (id) { document.getElementById(id).style.display = wk || w4 ? 'none' : ''; });
+    ['prodToday', 'prodFrame'].forEach(function (id) { document.getElementById(id).style.display = wk || w4 ? 'none' : ''; });
     if (w4) growProd4();
     document.querySelectorAll('#prodSeg button').forEach(function (b) {
       var on = b.getAttribute('data-v') === PROD_MODE;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    requestAnimationFrame(fitProductivity);
   }
   document.getElementById('prodSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -2726,10 +2778,6 @@
     PROD_MODE = b.getAttribute('data-v');
     applyProdMode();
   });
-  // Productivity > Last 4 weeks (data.productivity4, from Web.ts productivity4WeeksData): measure pills, a "What changed"
-  // strip (newest week vs the average of the 3 earlier weeks, per agent), then 4 week boxes 2x2, oldest top left, newest
-  // bottom right. One bar per agent, the same scale in all 4 boxes. A bar and its number are red when that agent is
-  // 30% or more worse than their own average of the earlier weeks (Short calls: 30% or more higher), else green.
   var P4 = null, P4_METRIC = 'booked', P4_GROW = true;
   var P4_M = {
     booked: { label: 'Viewings booked', title: 'Viewings booked by agent', hint: 'Counted on the day the viewing was booked',
@@ -2752,7 +2800,6 @@
     var v = vals.filter(function (x) { return x != null; });
     return v.length ? v.reduce(function (t, x) { return t + x; }, 0) / v.length : null;
   }
-  // How much worse v is than avg, as a share (0.3 = 30% worse); 0 when not worse or nothing to compare with
   function p4Worse(key, v, avg) {
     if (v == null || avg == null || avg <= 0) return 0;
     var ch = (v - avg) / avg;
@@ -2764,9 +2811,6 @@
       return a ? a[key] : null;
     });
   }
-  // Per agent: up to 2 changes, the two biggest drops of 30% or more (red), e.g. "Viewings down 100% (4 to 0), talk time
-  // down 70% (1h 10m to 21m)". No viewings booked in any of the 4 weeks: "No viewings booked in 4 weeks" in amber (plus
-  // any drop). Otherwise Steady / Up with viewings each week. parts = [{ text, st: 'RED' / 'AMBER' / '' }]
   var P4_SAY = { booked: 'viewings', calls: 'calls', talk: 'talk time', short: 'short calls', avg: 'avg call' };
   function p4Change(name) {
     var last = P4.weeks.length - 1, keys = ['booked', 'calls', 'talk', 'short', 'avg'];
@@ -2808,7 +2852,6 @@
       box.appendChild(el('div', 'card empty', 'No data yet: it fills in hourly.'));
       return;
     }
-    // Measure pills
     var pills = el('div', 'p4-pills');
     pills.setAttribute('role', 'group');
     pills.setAttribute('aria-label', 'Measure');
@@ -2825,7 +2868,6 @@
       });
       pills.appendChild(b);
     });
-    // What changed
     var names = (P4.weeks[0].agents || []).map(function (a) { return a.name; });
     var chCard = el('div', 'card'), chHead = el('div', 'card-head'), chH = el('h3', null, 'What changed');
     chH.appendChild(infoTip('What changed', P4_CHANGED_INFO, false, 'tip-h'));
@@ -2840,11 +2882,9 @@
       chGrid.appendChild(b);
     });
     chCard.append(chHead, chGrid);
-    // Title for the chosen measure
     var m = P4_M[P4_METRIC], head = el('div', 'p4-head'), h = el('h3', null, m.title);
     h.appendChild(infoTip(m.label, m.tip, false, 'tip-h'));
     head.append(h, el('span', null, m.hint));
-    // Week boxes, one scale for all 4
     var max = 0;
     P4.weeks.forEach(function (w) { (w.agents || []).forEach(function (a) { if (a[P4_METRIC] > max) max = a[P4_METRIC]; }); });
     var grid = el('div', 'p4-grid');
@@ -2877,8 +2917,6 @@
     if (!P4_GROW) return;
     if (PROD_MODE === 'weeks4' && !document.getElementById('screen-prod').hidden) growProd4();
   }
-  // Bars grow from 0 once, when the view is shown or the measure changes (not on the 5-minute refreshes);
-  // straight to size with reduced motion
   function growProd4() {
     if (!P4_GROW) return;
     var bars = document.querySelectorAll('#prod4 .p4-bar');
@@ -2888,55 +2926,10 @@
     var go = function () { bars.forEach(function (b) { b.style.width = b.getAttribute('data-w'); }); };
     if (reduce) go(); else requestAnimationFrame(function () { requestAnimationFrame(go); });
   }
-  // Timeline bar 07:00-20:00 with a white line at "now" while the day is on
-  function timeline(segs, now, marks) {
-    var w = el('div'), bar = el('div', 'tl-bar');
-    var pct = function (m) { return Math.max(0, Math.min(100, (m - TL_FROM) / DAY_MIN * 100)) + '%'; };
-    var wid = function (m) { return Math.max(0, Math.min(100, m / DAY_MIN * 100)) + '%'; };   // a length, not a time
-    segs.forEach(function (s) {
-      var x = el('span', 'tl-' + s[2]);
-      x.style.left = pct(s[0]);
-      x.style.width = wid(s[1] - s[0]);
-      bar.appendChild(x);
-    });
-    // A blue mark per message sent, 2 minutes wide (at least 3px), on top of the call and gap colours
-    marks.forEach(function (m) {
-      var x = el('span', 'tl-m');
-      x.style.left = pct(m);
-      x.style.width = wid(2);
-      bar.appendChild(x);
-    });
-    if (now > TL_FROM && now < TL_FROM + DAY_MIN) { var n = el('i', 'tl-now'); n.style.left = pct(now); bar.appendChild(n); }
-    var labels = el('div', 'tl-l');
-    [['07:00', -120], ['10:00', 60], ['13:00', 240], ['16:00', 420], ['20:00', 660]].forEach(function (x) {
-      var s = el('span', null, x[0]);
-      s.style.left = pct(x[1]);
-      labels.appendChild(s);
-    });
-    w.append(bar, labels);
-    return w;
-  }
-  // Laptop (over 760px, 2 columns): the caller cards fill the screen under the top boxes, legend under them
-  function fitProductivity() {
-    var grid = document.getElementById('prodGrid');
-    var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-    var visible = !document.getElementById('screen-prod').hidden;
-    var on = visible && window.innerWidth > 760 && cols === 2 && !!grid.querySelector('.pc-head');
-    grid.classList.toggle('fit', on);
-    if (visible) document.body.classList.toggle('screen-fit', on);
-    if (!on) return;
-    var foot = document.getElementById('prodFoot');
-    var footH = foot.offsetHeight + parseFloat(getComputedStyle(foot).marginTop);
-    grid.style.setProperty('--pr-off', (grid.getBoundingClientRect().top + window.scrollY + footH + MAIN_PAD_BOTTOM) + 'px');
-  }
-  window.addEventListener('resize', function () { requestAnimationFrame(fitProductivity); });
-  // Empty room row: name (red when there's no advert), where it's live ("SpareRoom" / "OpenRent" tags from the portal
-  // check, "Not checked" in grey when there's no recent check), "No advert" pill, days empty. Opens the ClickUp task.
   function emptyRoomRow(x) {
     var name = String(x.name || '');
     var r = el(x.url ? 'a' : 'div', 'row row-trim');
     if (x.url) { r.href = x.url; r.target = '_blank'; r.rel = 'noopener'; }
-    // Where it's live (portal check) on a small line under the name: "SpareRoom" / "OpenRent", or grey "Not checked"
     var tags = (x.liveOn || []).map(function (p) { return el('span', 'ad-tag', p); });
     if (x.checked === false) tags.push(el('span', 'ad-tag muted', 'Not checked'));
     var l = el('div', 'row-l' + (x.advert ? '' : ' RED') + (tags.length ? ' has-tags' : ''));
@@ -2946,19 +2939,15 @@
       l.append(el('div', 'row-name', name), tl);
     } else l.textContent = name;
     l.title = name;
-    // Hover: why it counts or not ("Check 2026-12-06 22:00: SpareRoom, OpenRent live", "No check in the last 3 days ...")
     if (x.advertStatus || x.advertFrom) r.title = name + ' | ' + (x.advertFrom ? 'Advert from: ' +
       (x.advertFrom === 'check' ? 'portal check' : 'old rule (status / ticks)') + ' | ' : '') + (x.advertStatus || '');
     var right = el('div', 'row-r');
     if (!x.advert) right.appendChild(el('span', 'pill RED', 'No advert'));
-    // days = since the room most recently went into NEW (ClickUp time in status)
     var d = x.days;
     right.appendChild(el('div', 'age-t', d == null ? '—' : 'Empty ' + d + (d === 1 ? ' day' : ' days')));
     r.append(l, right);
     return r;
   }
-  // Live referencing application: room and stage (HD date), "Day N", bar to Day 10, days left / today / overdue.
-  // Green to Day 5, amber Day 6-8, red from Day 9. Opens the ClickUp task.
   function dayStatus(n) { return n <= 5 ? 'GREEN' : n <= 8 ? 'AMBER' : 'RED'; }
   function liveRefRow(x) {
     var r = el(x.url ? 'a' : 'div', 'item');
@@ -2967,7 +2956,6 @@
     var n = el('div', 'lr-n', x.name);
     n.title = x.name;
     var sub = el('div', 'lr-s');
-    // Still in HD received over 24h (Web.ts referencingDeadlineData): red "Not started · 2 days" at the start of the line
     if (x.notStartedDays) {
       var ns = el('span', 'lr-ns', 'Not started · ' + x.notStartedDays + (x.notStartedDays === 1 ? ' day' : ' days'));
       ns.title = 'Still in HD received: referencing not started after 24 hours';
@@ -2988,7 +2976,6 @@
     size: 8, auto: false, filler: 'item filler', padSingle: false,
     empty: function () { return el('div', 'empty ok-empty', 'No live referencing applications'); }
   });
-  // Headline (compliance), 6 small boxes and the ageing card
   function renderDeadline(d) {
     var box = document.getElementById('rdCompliance'), k = document.getElementById('rdKpis'), age = document.getElementById('rdAgeing');
     box.textContent = ''; k.textContent = ''; age.textContent = '';
@@ -2997,11 +2984,9 @@
       liveRefPager.set([]);
       return;
     }
-    // Compliance: % of contracts signed in the last 30 days within 10 days of the HD (target 100%)
     if (d.compliancePct === null) box.appendChild(el('div', 'ads-t', 'No contracts signed in the last 30 days'));
     else {
       var st = d.compliancePct >= 100 ? 'GREEN' : d.compliancePct >= 70 ? 'AMBER' : 'RED';
-      // Big %, then "6 of 15 signed within 10 days · target 100%", then the bar (green within, red over)
       var split = el('div', 'split'), over = d.signed30 - d.within10;
       [[d.within10, 'var(--green)'], [over, 'var(--red)']].forEach(function (x) {
         if (x[0]) { var seg = el('span'); seg.style.flex = String(x[0]); seg.style.background = x[1]; split.appendChild(seg); }
@@ -3009,9 +2994,7 @@
       box.append(el('div', 'hl-pct ' + st, d.compliancePct + '%'),
         el('div', 'hl-t', fmt(d.within10) + ' of ' + fmt(d.signed30) + ' signed within 10 days · target 100%'), split);
     }
-    // Seven small boxes
     var withNote = function (b, note) { if (note) b.appendChild(el('div', 'kpi-note', note)); return b; };
-    // Referencing started within 24h of the HD, last 30 days: green 100%, amber from 70%, red below
     var start24Box = function (s) {
       var pct = s && s.pct !== null && s.pct !== undefined ? s.pct : null;
       var stt = pct === null ? '' : pct >= 100 ? 'GREEN' : pct >= 70 ? 'AMBER' : 'RED';
@@ -3025,14 +3008,12 @@
       withTip(withNote(kpi('Avg time to sign', d.avgDays === null ? '—' : d.avgDays + ' days', null,
         d.avgDays === null ? '' : d.avgDays <= 10 ? 'GREEN' : d.avgDays <= 15 ? 'AMBER' : 'RED'), 'From HD, last 30 days')),
       withTip(withNote(kpi('Overdue', fmt(d.overdue), null, d.overdue ? 'RED' : 'GREEN'), 'Live, over 10 days')),
-      // null while the pipeline tab is still from last week: "—" and a grey "updating"
       withTip(d.signedThisWeek == null ? withUpd(kpi('Signed this week', '—'), true)
         : withNote(kpi('Signed this week', fmt(d.signedThisWeek)), 'Contracts since Monday')),
       start24Box(d.start24),
       withTip(withNote(kpi('Extensions', '–'), 'In progress'), true),
       withTip(withNote(kpi('Closed this week', fmt(d.closedThisWeek)), 'Fell through after HD'), true)
     );
-    // Ageing: split bar and one row per band
     var a = d.ageing, bands = [[a.onTrack, 'var(--green)', 'Days 0–5', 'On track'], [a.attention, 'var(--amber)', 'Days 6–8', 'Attention'],
       [a.urgent, '#F0883E', 'Days 9–10', 'Urgent'], [a.breach, 'var(--red)', 'Over 10 days', 'Breach']];
     var total = bands.reduce(function (t, x) { return t + x[0]; }, 0);
@@ -3061,14 +3042,12 @@
     empty: function () { return el('div', 'empty ok-empty', 'No empty rooms'); }
   });
 
-  // Complaints (Property tab): 8 a page, oldest first, no auto-advance. Each row opens its ClickUp task.
   function complaintRow(x) {
     var name = String(x.name || '');
     var r = el(x.url ? 'a' : 'div', 'row row-trim');
     if (x.url) { r.href = x.url; r.target = '_blank'; r.rel = 'noopener'; }
     var l = el('div', 'row-l', name);
     l.title = name + (x.list ? ' (' + x.list + ')' : '');
-    // Age: over 30 days red, over 7 days amber, otherwise grey
     var st = x.daysOpen > 30 ? ' RED' : x.daysOpen > 7 ? ' AMBER' : '';
     r.append(l, el('div', 'age-t' + st, x.daysOpen + (x.daysOpen === 1 ? ' day' : ' days')));
     return r;
@@ -3078,11 +3057,6 @@
     empty: function () { return el('div', 'empty ok-empty', 'No open complaints'); }
   });
 
-  // Tabs. The web app runs in an iframe, so the hash lives on the top page:
-  // read it with google.script.url and set it with google.script.history.
-  // Sections are the side menu. Lettings and Property have page tabs under the title.
-  // Each tab: [key, label, screen id, which "Updated" time it shows].
-  // The hash is "#section" or "#section/tab", e.g. #property/maintenance.
   var SECTIONS = {
     overview: { title: 'Overview', desc: 'What needs attention today, company measures and the weekly leaderboard', tabs: [
       ['today', 'Today', 'company', 'company'],
@@ -3090,7 +3064,7 @@
     lettings: { title: 'Lettings', desc: 'Calls today against target, referencing and adverts, and the callers\' day', tabs: [
       ['callers', 'Lettings team', 'callers', 'people'],
       ['joseph', 'Referencing and adverts', 'joseph', 'people'],
-      ['productivity', 'Productivity', 'prod', 'people']] },
+      ['productivity', 'Productivity', 'prod', 'people', 'Each caller\u2019s calls, time on the phone and downtime']] },
     property: { title: 'Property', desc: 'The property team, maintenance, complaints, compliance and deposits', tabs: [
       ['team', 'Property team', 'propteam', 'people'],
       ['maintenance', 'Maintenance and compliance', 'property', 'property']] },
@@ -3102,11 +3076,45 @@
       ['inbox', 'Inbox', 'history', 'people']] }
   };
   var SCREENS = ['company', 'leader', 'callers', 'joseph', 'prod', 'propteam', 'property', 'inbox', 'history'];
-  var PEOPLE_SCREENS = ['leader', 'callers', 'joseph', 'prod', 'propteam'];   // fed by the People data
+  var PEOPLE_SCREENS = ['leader', 'callers', 'joseph', 'prod', 'propteam'];
   var ROTATE = ['overview/today', 'overview/leaderboard', 'lettings/callers', 'lettings/joseph', 'lettings/productivity', 'property/team', 'property/maintenance', 'inbox'];
-  var OLD_HASH = { people: 'lettings', company: 'overview' };   // old links still work
-  var currentTab = { overview: 'today', lettings: 'callers', property: 'team', history: 'lettings' };   // remembered per section
+  var OLD_HASH = { people: 'lettings', company: 'overview' };
+  var currentTab = { overview: 'today', lettings: 'callers', property: 'team', history: 'lettings' };
   var rotateTimer = null, lastSection = null;
+  document.getElementById('subLettings').addEventListener('click', function (e) {
+    var b = e.target.closest('.sub');
+    if (b) setHash('lettings/' + b.getAttribute('data-sub'));
+  });
+  var SIDE = (function () { try { return JSON.parse(localStorage.getItem('tusSide') || '{}'); } catch (e) { return {}; } })();
+  function applySide() {
+    var open = SIDE.ltOpen !== false, mini = !!SIDE.mini;
+    document.getElementById('subLettings').hidden = !open;
+    document.getElementById('ltArrow').setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('side-mini', mini);
+    var t = document.getElementById('sideToggle'), lbl = mini ? 'Expand the side menu' : 'Collapse the side menu';
+    t.title = lbl;
+    t.setAttribute('aria-label', lbl);
+    document.querySelectorAll('.side .tab, .side .sub').forEach(function (b) { b.title = mini ? [].filter.call(b.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join('').trim() : ''; });
+  }
+  function toggleSide(key) {
+    SIDE[key] = key === 'ltOpen' ? SIDE.ltOpen === false : !SIDE.mini;
+    try { localStorage.setItem('tusSide', JSON.stringify(SIDE)); } catch (e) {}
+    applySide();
+    window.dispatchEvent(new Event('resize'));
+  }
+  document.getElementById('ltArrow').addEventListener('click', function () { toggleSide('ltOpen'); });
+  document.getElementById('sideToggle').addEventListener('click', function () { toggleSide('mini'); });
+  applySide();
+  var LAPTOP = window.matchMedia('(min-width:761px)');
+  function placeProdSeg() {
+    var seg = document.getElementById('prodSeg'), head = document.querySelector('.page-head');
+    var top = document.querySelector('#screen-prod .prod-top');
+    var up = LAPTOP.matches && !document.getElementById('screen-prod').hidden;
+    if (up && seg.parentNode !== head) head.insertBefore(seg, head.querySelector('.metas'));
+    if (!up && seg.parentNode !== top) top.appendChild(seg);
+    top.hidden = up;
+  }
+  LAPTOP.addEventListener('change', placeProdSeg);
   function show(section, tabKey) {
     var s = SECTIONS[section], screen = s.screen, meta = s.meta;
     var bar = document.getElementById('subtabs');
@@ -3137,13 +3145,26 @@
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    document.getElementById('pageTitle').textContent = s.title;
-    document.getElementById('pageDesc').textContent = s.desc;
-    // The menu shows the "Updated" time of the data on screen (History shows People's)
+    var sub = document.getElementById('subLettings');
+    sub.querySelectorAll('.sub').forEach(function (b) {
+      var on = section === 'lettings' && b.getAttribute('data-sub') === tabKey;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.body.classList.toggle('side-sub', section === 'lettings');
+    document.getElementById('ltArrow').classList.toggle('on', section === 'lettings');
+    var title = document.getElementById('pageTitle'), eyebrow = document.getElementById('pageEyebrow');
+    var subName = section === 'lettings' ? (s.tabs.filter(function (t) { return t[0] === tabKey; })[0] || [])[1] : '';
+    eyebrow.hidden = !subName;
+    eyebrow.textContent = subName ? s.title : '';
+    title.textContent = subName ? '' : s.title;
+    if (subName) title.append(el('span', 't-lap', subName), el('span', 't-ph', s.title));
+    var subTab = s.tabs ? s.tabs.filter(function (t) { return t[0] === tabKey; })[0] : null;
+    document.getElementById('pageDesc').textContent = (subTab && subTab[4]) || s.desc;
+    placeProdSeg();
     document.querySelectorAll('.meta[data-for]').forEach(function (m) {
       m.hidden = m.getAttribute('data-for') !== meta;
     });
-    // History: load fresh when you open it; switching its tabs just redraws the chosen day
     if (section === 'history') {
       if (lastSection !== 'history' || !histData) loadHistory();
       else if (currentDay) drawHistoryDay(currentDay);
@@ -3153,11 +3174,9 @@
     requestAnimationFrame(fitInbox);
     requestAnimationFrame(fitEmptyRooms);
     requestAnimationFrame(fitLettingsTeam);
-    requestAnimationFrame(fitProductivity);
-    if (screen === 'leader' && !lbPlayed) requestAnimationFrame(playLeaderboard);   // once per page load
+    if (screen === 'leader' && !lbPlayed) requestAnimationFrame(playLeaderboard);
   }
 
-  // History tab: saved daily reports, one day at a time.
   var histData = null;
   var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -3197,7 +3216,6 @@
     wrap.hidden = false;
     pickDay(days.indexOf(currentDay) >= 0 ? currentDay : days[0]);
   }
-  // Custom date dropdown (the browser's own <select> list can't be styled).
   var currentDay = '';
   function pickDay(d) {
     currentDay = d;
@@ -3229,22 +3247,17 @@
     var b = document.getElementById('historyBody');
     b.textContent = '';
     var rows = (histData.rows || []).filter(function (r) { return r[0] === day; });
-    // Saved rows are labelled People / Company / Inbox / Property. Regroup them by the new sections:
-    // Lettings = callers, then Joseph; Property = Michael, Charm, then the whole-property rows;
-    // Inbox = the inbox counts; Company = company measures.
     var PROP_PEOPLE = ['Michael', 'Charm'];
     var CALLS = 'Outbound calls per day';
-    function groupOf(r) {   // [section, group name, is a real person]
+    function groupOf(r) {
       if (r[1] === 'People') return [PROP_PEOPLE.indexOf(r[2]) >= 0 ? 'Property' : 'Lettings', r[2], true];
-      if (r[1] === 'Lettings') return ['Lettings', r[2] || 'Lettings team', false];   // team totals (viewings, deposits, contracts)
+      if (r[1] === 'Lettings') return ['Lettings', r[2] || 'Lettings team', false];
       if (r[1] === 'Property') return ['Property', 'Maintenance and compliance', false];
       if (r[1] === 'Inbox') return ['Inbox', 'Inbox', false];
       return ['Company', r[2] || 'Company', false];
     }
-    // Only the table for the History tab on screen (Lettings, Property, Company or Inbox)
     var HIST_TABS = { lettings: 'Lettings', property: 'Property', company: 'Company', inbox: 'Inbox' };
     [HIST_TABS[currentTab.history] || 'Lettings'].forEach(function (section) {
-      // The table scrolls inside its card on a phone, not the page.
       var card = el('div', 'card table-card'), table = el('table');
       var cg = el('colgroup');
       ['c-person', 'c-measure', 'c-target', 'c-num', 'c-status'].forEach(function (c) { cg.appendChild(el('col', c)); });
@@ -3253,7 +3266,6 @@
       cols.forEach(function (h) { hr.appendChild(el('th', h[1] || null, h[0])); });
       var thead = el('thead'); thead.appendChild(hr);
       var body = el('tbody');
-      // Group rows by person (first-seen order) so each name appears once.
       var groups = {}, order = [], isPerson = {};
       rows.forEach(function (r) {
         var g = groupOf(r);
@@ -3267,7 +3279,6 @@
       }
       function callsOnly(name) { return groups[name].every(function (r) { return r[3] === CALLS; }); }
       if (section === 'Lettings') {
-        // Callers first, then anyone with other measures (Joseph); calls row first within each person
         order = order.filter(callsOnly).concat(order.filter(function (n) { return !callsOnly(n); }));
         order.forEach(function (n) {
           groups[n].sort(function (a, c) { return (a[3] === CALLS ? 0 : 1) - (c[3] === CALLS ? 0 : 1); });
@@ -3280,7 +3291,6 @@
         groups[name].forEach(function (r, j) {
           var tr = el('tr', j === 0 ? 'first' : '');
           if (j === 0) {
-            // Name only on the first row; the other rows sit under it
             var p = el('td', 'person');
             p.rowSpan = groups[name].length;
             if (isPerson[name]) {
@@ -3298,7 +3308,6 @@
           tr.appendChild(el('td', 'muted r', r[4]));
           tr.appendChild(el('td', 'num r', r[5]));
           var s = el('td');
-          // Inbox rows were saved without a status: 0 green, 1-3 amber, 4+ red (same rule as the others)
           var st = r[6];
           if (!hasStatus(st) && r[1] === 'Inbox' && r[5] !== '' && !isNaN(Number(r[5]))) {
             var w = Number(r[5]); st = w === 0 ? 'GREEN' : w <= 3 ? 'AMBER' : 'RED';
@@ -3313,11 +3322,12 @@
       b.appendChild(card);
     });
   }
+  var shownHash = null;
   function applyHash(hash) {
     hash = String(hash || '').replace(/^#/, '');
+    shownHash = hash;
     clearInterval(rotateTimer); rotateTimer = null;
     if (hash === 'rotate') {
-      // TV: every section and every tab in turn, a minute each
       var i = 0;
       showHash(ROTATE[0]);
       rotateTimer = setInterval(function () { i = (i + 1) % ROTATE.length; showHash(ROTATE[i]); }, 60 * 1000);
@@ -3341,6 +3351,9 @@
     google.script.history.setChangeHandler(function (e) { applyHash(e.location.hash); });
   } catch (e) {
     applyHash(location.hash);
+    window.addEventListener('hashchange', function () {
+      if (location.hash.replace(/^#/, '') !== shownHash) applyHash(location.hash);
+    });
   }
 
   function load() {
