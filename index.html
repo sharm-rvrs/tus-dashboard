@@ -482,6 +482,18 @@
   .pt-tl i { position:absolute; top:0; bottom:0; }
   .pt-tl i.g { background:var(--red); min-width:2px; }
   .pt-tl i.l { background:var(--off); }
+  .pt-tl i.c { background:var(--green); min-width:1px; }
+  .pt-tl i.m { background:#6CA6F0; width:2px; top:auto; height:6px; bottom:0; }
+  .pt-tl i.x { background:var(--card); }
+  /* Everyone's day: one bar per agent, click a bar to pick them in the Downtime card */
+  .pt-ev { display:grid; gap:2px; }
+  .pt-evb { display:grid; grid-template-columns:110px minmax(0, 1fr); gap:12px; align-items:center; width:100%; padding:5px 6px;
+    border:1px solid transparent; border-radius:8px; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+  .pt-evb:hover { background:rgba(255,255,255,0.04); }
+  .pt-evb.on { border-color:var(--border); background:rgba(255,255,255,0.06); }
+  .pt-evb .pt-who { font-size:13px; }
+  .pt-evl { margin-left:128px; }
+  @media (max-width:760px) { .pt-evb { grid-template-columns:80px minmax(0, 1fr); gap:8px; } .pt-evl { margin-left:94px; } }
   .pt-tll { display:flex; justify-content:space-between; margin-top:3px; color:var(--muted); font-size:11px; }
   .pt-dt small { color:var(--muted); font-size:11px; }
   .pt-dt tr.pt-lunch td { color:var(--muted); }
@@ -1589,6 +1601,7 @@
     });
     if (!tj.children.length) tj.appendChild(el('div', 'card empty', 'Nothing to show yet.'));
     renderReferencing(data.referencing);
+    PT_OLD = data.productivity || null;   // the old per-caller data: messages, call segments, message marks
     renderProdToday(data.productivityToday || null);
     renderProdWeek(data.productivityWeek);
     renderProd4(data.productivity4);
@@ -2134,6 +2147,7 @@
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fitLettingsTeam); });
   var LB = null;
+  // Prize amounts (£20, £10, £5) on the Weekly awards card and the winner card. false = hidden for now.
   var SHOW_PRIZES = false;
   var LB_HOW = [['Outbound call', 'calls'], ['Viewing booked', 'booked'], ['Viewing attended', 'attended'],
     ['Holding deposit', 'deposits'], ['Contract signed', 'contracts'], ['Google review', 'reviews']];
@@ -2261,7 +2275,7 @@
     var cd = el('div', 'lb-count');
     if (done) {
       cd.append('Salesperson of the Week');
-      if (SHOW_PRIZES) cd.append(' · ', el('b', null, '£25'));
+      if (SHOW_PRIZES) cd.append(' · ', el('b', null, '£20'));
     }
     else cd.append('Winner Fri 5:00pm · ', el('b', 'lb-cd', countdown(lb.deadline)));
     lead.appendChild(cd);
@@ -2277,21 +2291,23 @@
     var A = lb.activity, I = lb.improved;
     var sales = done ? top.name + ' · ' + pts(top.points) + ' pts' : noPts ? '—' : L.name + ' · ' + pts(L.points) + ' pts so far';
     var actOk = !!(A && A.calls > 0), impOk = !!(I && !noPts && I.up !== 0);
-    [['trophy', 'Salesperson of the Week', sales, '£25', sales !== '—', 'most points'],
-     ['key', 'Top Closer', 'In progress', '£10', false, 'most holding deposits', 'Most holding deposits'],
+    [['trophy', 'Salesperson of the Week', sales, '£20', sales !== '—', 'most points'],
+     // Top Closer = most holding deposits received this week (not contracts): "Not tracked yet" until deposits are linked to callers
+     ['key', 'Top Closer', 'Not tracked yet', '£10', false, 'most holding deposits received this week', 'Most holding deposits'],
      ['phone', 'Activity Champion', actOk ? A.name + ' · ' + fmt(A.calls) + ' calls' : '—', '£5', actOk, 'most outbound calls'],
      ['trend', 'Most Improved', impOk ? I.name + ' · ' + (I.up >= 0 ? '+' : '') + pts(I.up) + ' pts on ' + pts(I.avg)
        : I ? '—' : 'From week 4', '', impOk, 'vs own 4-week average']
     ].forEach(function (x) {
       var r = el('div', 'lb-award'), tt = el('div', 'lb-award-t');
       tt.appendChild(el('b', null, x[1]));
-      if (x[2] === 'In progress') {
+      if (x[2] === 'Not tracked yet') {
         var wp = el('span', 'wip-pill');
-        wp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>In progress';
+        wp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Not tracked yet';
+        wp.title = 'Needs holding deposits per agent (Stage 2)';
         tt.appendChild(wp);
       } else tt.appendChild(el('span', x[4] ? 'on' : null, x[2]));
       if (x[6]) tt.appendChild(el('span', 'sub', x[6]));
-      tt.title = x[1] + ': ' + x[5] + ' · ' + x[2];
+      tt.title = x[1] + ': ' + x[5] + ' · ' + (x[2] === 'Not tracked yet' ? 'Not tracked yet: needs holding deposits per agent (Stage 2)' : x[2]);
       var ib = el('span', 'lb-ico ico-' + x[0]);
       ib.appendChild(icon(x[0]));
       r.append(ib, tt);
@@ -2431,7 +2447,12 @@
     sec = Math.round(sec);
     return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2);
   }
-  var PT = null, PT_AGENT = null;
+  var PT = null, PT_AGENT = null, PT_OLD = null;
+  // Today's caller from data.productivity (only when it shows today, not the last working day)
+  function ptOld(name) {
+    if (!PT_OLD || PT_OLD.off || PT_OLD.past) return null;
+    return (PT_OLD.callers || []).filter(function (c) { return c.name === name; })[0] || null;
+  }
   function ptMin(t) { var p = String(t || '0:0').split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
   function ptDur(min) { return min == null ? '—' : !min ? '0m' : durText(min * 60); }
   function ptWho(name) {
@@ -2476,11 +2497,12 @@
     frame.textContent = first.timeFrame.label;
     if (!ag.some(function (a) { return a.name === PT_AGENT; })) PT_AGENT = ag[0].name;
     box.append(ptSec('Team'), ptStandard(ag), ptCallsTable(ag), ptHeat(ag), ptTwo(ag),
-      ptSec('Management'), ptMgmt(ag));
+      ptSec('Management'), ptEveryone(ag), ptMgmt(ag));
   }
-  function ptBar(label, n, target, text, expected) {
-    var r = target ? n / target : 0, byNow = expected != null && expected < target;
-    var e = byNow ? (expected > 0 ? n / expected : 1) : r, st = e >= 1 ? 'GREEN' : e >= (byNow ? 0.7 : 0.8) ? 'AMBER' : 'RED';
+  // off: before day start, the bar is grey and has no "by now" mark
+  function ptBar(label, n, target, text, expected, off) {
+    var r = target ? n / target : 0, byNow = !off && expected != null && expected < target;
+    var e = byNow ? (expected > 0 ? n / expected : 1) : r, st = off ? 'OFF' : e >= 1 ? 'GREEN' : e >= (byNow ? 0.7 : 0.8) ? 'AMBER' : 'RED';
     var w = el('div', 'pt-bar ' + st), l = el('div', 'pt-bar-l'), t = el('div', 'pt-track'), f = el('i');
     l.append(el('span', null, label), el('b', null, text));
     f.style.width = Math.min(100, r * 100) + '%';
@@ -2497,30 +2519,33 @@
   function ptStandard(ag) {
     var g = el('div', 'grid pt-std');
     ag.forEach(function (a) {
-      var s = a.standard, st = s.status === 'Met' || s.status === 'On track' ? 'GREEN' : s.status === 'Close' || s.status === 'Behind' ? 'AMBER' : 'RED';
+      var s = a.standard, st = s.status === 'Not started' ? 'OFF' : s.status === 'Met' || s.status === 'On track' ? 'GREEN' : s.status === 'Close' || s.status === 'Behind' ? 'AMBER' : 'RED';
       var c = el('div', 'card'), h = el('div', 'card-head');
       h.append(ptWho(a.name), el('span', 'pill ' + st, s.status));
-      var live = s.dayOver === false;
-      c.append(h, ptBar('Calls (in + out)', s.calls, s.callTarget, fmt(s.calls) + ' of ' + fmt(s.callTarget), live ? s.expectedCalls : null),
-        ptBar('Time on the phone', s.talkMin, s.talkTargetMin, ptDur(s.talkMin) + ' of ' + ptDur(s.talkTargetMin), live ? s.expectedTalkMin : null));
+      var live = s.dayOver === false, off = s.status === 'Not started';
+      c.append(h, ptBar('Calls (in + out)', s.calls, s.callTarget, fmt(s.calls) + ' of ' + fmt(s.callTarget), live ? s.expectedCalls : null, off),
+        ptBar('Time on the phone', s.talkMin, s.talkTargetMin, ptDur(s.talkMin) + ' of ' + ptDur(s.talkTargetMin), live ? s.expectedTalkMin : null, off));
       g.appendChild(c);
     });
     return g;
   }
   function ptCallsTable(ag) {
     var c = ptCard('Calls today');
-    c.appendChild(el('div', 'pt-note', 'Out = calls they made · In = calls they received · Connected = answered calls, in and out together'));
+    // Info icon next to the title (same as the other cards), instead of a line above the table
+    c.querySelector('h3').appendChild(infoTip('Calls today', ['Out = calls they made · In = calls they received · ' +
+      'Connected = answered calls, in and out together · Messages = texts and emails sent', 'GHL call and message logs'], false, 'tip-h'));
     var wrap = el('div', 'lb-wrap'), tb = el('table', 'lb-table'), th = el('thead'), hr = el('tr'), body = el('tbody');
     [['Agent'], ['Out', 'r'], ['In', 'r'], ['Connected', 'r'], ['Unique people', 'r'], ['Connection rate (out)', 'r'],
-     ['Calls per hour', 'r'], ['Calls per 30 min', 'r'], ['Talk time', 'r']].forEach(function (x) { hr.appendChild(el('th', x[1] || null, x[0])); });
+     ['Calls per hour', 'r'], ['Calls per 30 min', 'r'], ['Talk time', 'r'], ['Messages', 'r']].forEach(function (x) { hr.appendChild(el('th', x[1] || null, x[0])); });
     th.appendChild(hr);
     ag.forEach(function (a) {
-      var k = a.counts, tr = el('tr'), who = el('td');
+      var k = a.counts, tr = el('tr'), who = el('td'), o = ptOld(a.name);
       who.appendChild(ptWho(a.name));
       tr.appendChild(who);
       [fmt(k.out), fmt(k.in), fmt(k.connected) + ' (' + fmt(k.connectedIn) + ' in, ' + fmt(k.connectedOut) + ' out)', fmt(k.uniquePeople),
        k.connectionRate == null ? '—' : k.connectionRate + '%', a.rate.perHour == null ? '—' : a.rate.perHour,
-       a.rate.per30 == null ? '—' : a.rate.per30, ptDur(a.talkMin)].forEach(function (v) { tr.appendChild(el('td', 'r', String(v))); });
+       a.rate.per30 == null ? '—' : a.rate.per30, ptDur(a.talkMin),
+       o && typeof o.messages === 'number' ? fmt(o.messages) : '—'].forEach(function (v) { tr.appendChild(el('td', 'r', String(v))); });
       body.appendChild(tr);
     });
     tb.append(th, body);
@@ -2610,6 +2635,59 @@
     col.appendChild(mc);
     g.append(left, col);
     return g;
+  }
+  // Everyone's day: one bar per agent from the earliest day start to now. Green = on a call, red = gap of 5 min or more
+  // (the Downtime card's gaps), grey = lunch, small blue marks = messages. Before an agent's own start: no colour.
+  // Calls and messages come from data.productivity (minutes after 09:00). Click a bar = that agent in the Downtime card.
+  function ptEveryone(ag) {
+    var c = ptCard('Everyone’s day', ptLegend([['var(--green)', 'On a call'], ['var(--red)', 'Gap of 5 min or more'],
+      ['var(--off)', 'Lunch'], ['#6CA6F0', 'Message']]));
+    var s0 = Math.min.apply(null, ag.map(function (a) { return ptMin(a.timeFrame.dayStart); }));
+    var s1 = Math.max.apply(null, ag.map(function (a) { return ptMin(a.timeFrame.to); }));
+    var span = Math.max(1, s1 - s0), list = el('div', 'pt-ev');
+    ag.forEach(function (a) {
+      var tf = a.timeFrame, o = ptOld(a.name), tl = el('div', 'pt-tl'), mine0 = ptMin(tf.dayStart), mine1 = ptMin(tf.to);
+      var put = function (f, t, cls, tip) {
+        var x0 = Math.max(f, s0, cls === 'x' ? s0 : mine0), x1 = Math.min(t, s1, mine1);
+        if (cls === 'x') x1 = Math.min(t, s1);
+        if (x1 <= x0) return;
+        var i = el('i', cls);
+        i.style.left = (x0 - s0) / span * 100 + '%';
+        i.style.width = (x1 - x0) / span * 100 + '%';
+        if (tip) i.title = a.name + ': ' + tip;
+        tl.appendChild(i);
+      };
+      put(s0, mine0, 'x');
+      var lunch = String(tf.lunch || '').split(' to ');
+      put(ptMin(lunch[0]), ptMin(lunch[1]), 'l', 'lunch ' + tf.lunch);
+      (o && o.segments || []).forEach(function (sg) {
+        if (sg[2] === 'c') put(540 + sg[0], 540 + sg[1], 'c', 'on a call');
+      });
+      (a.downtime.rows || []).forEach(function (r) { put(ptMin(r.from), ptMin(r.to), 'g', r.from + ' to ' + r.to + ', ' + ptDur(r.min)); });
+      (o && o.messageMarks || []).forEach(function (m) {
+        var t = 540 + m;
+        if (t < mine0 || t >= mine1) return;
+        var i = el('i', 'm');
+        i.style.left = (t - s0) / span * 100 + '%';
+        tl.appendChild(i);
+      });
+      var on = a.name === PT_AGENT, b = el('button', 'pt-evb' + (on ? ' on' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = a.name + ' · ' + tf.dayStart + ' to ' + tf.to + ' · click to see their downtime';
+      b.append(ptWho(a.name), tl);
+      b.addEventListener('click', function () {
+        if (a.name === PT_AGENT) return;
+        PT_AGENT = a.name;
+        renderProdToday();
+      });
+      list.appendChild(b);
+    });
+    var hh = function (m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
+    var tll = el('div', 'pt-tll pt-evl');
+    tll.append(el('span', null, hh(s0)), el('span', null, s1 > s0 ? hh(s1) + ' (now)' : ''));
+    c.append(list, tll);
+    return c;
   }
   function ptMgmt(ag) {
     var g = el('div', 'grid pt-mg');
