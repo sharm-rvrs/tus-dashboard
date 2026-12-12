@@ -3443,13 +3443,13 @@
       document.getElementById('dot').className = 'dot stale';
       document.getElementById('err').textContent = 'Could not refresh: ' + e.message;
     });
-    fetchJson('property', renderProperty, function (e) {
-      document.getElementById('dot5').className = 'dot stale';
-      document.getElementById('err5').textContent = 'Could not refresh: ' + e.message;
-    });
     fetchJson('screen2', render2, function (e) {
       document.getElementById('dot2').className = 'dot stale';
       document.getElementById('err2').textContent = 'Could not refresh: ' + e.message;
+    });
+    fetchJson('property', renderProperty, function (e) {
+      document.getElementById('dot5').className = 'dot stale';
+      document.getElementById('err5').textContent = 'Could not refresh: ' + e.message;
     });
   }
   load();
